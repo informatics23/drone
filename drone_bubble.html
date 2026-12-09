@@ -5534,7 +5534,7 @@ window.DroneQR = (function () {
         <span id="coverCardMsg">「📂 続きから」で、ダウンロードフォルダの いちばん新しい「ポイント情報」を選ぶと、ポイント・クリア・組んだプログラムがもどって続きから始められます。<br>はじめての人は、読み込まなくてOK</span></div>
       <button id="coverStart" type="button" onclick="startTeam()">はじめる</button>
       <div style="text-align:center;margin-top:8px"><button id="coverRestart" type="button" onclick="restartStage()" style="font:800 14px system-ui,-apple-system,'Hiragino Sans',sans-serif;padding:6px 16px;border-radius:999px;border:1px solid #64748b;background:transparent;color:#cbd5e1;cursor:pointer">🔁 このステージを最初から始める<small style="display:block;font-weight:600;font-size:11px;color:#94a3b8">ポイントはそのまま</small></button></div>
-      <div id="appVer" style="margin-top:6px;font-size:11px;color:#64748b;text-align:center">版 2026-11-23（v117）</div>
+      <div id="appVer" style="margin-top:6px;font-size:11px;color:#64748b;text-align:center">版 2026-12-09（v118）</div>
       <!-- 記録を消すボタンは隠しておく（先生用：入力欄の外で r e s e t と打つ） -->
     </div>
   </div>
@@ -5586,6 +5586,7 @@ window.DroneQR = (function () {
           <option value="1.5">1.5倍</option>
           <option value="2">2倍</option>
           <option value="3">3倍</option>
+          <option value="4">4倍</option>
         </select>
       </label>
       <button id="limitBtn" class="viewHidden" onclick="toggleLimitPanel()">使うブロック</button>
@@ -7416,7 +7417,7 @@ window.DroneQR = (function () {
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
+    controls.enableDamping = false;
     controls.target.set(0, 0, 0);
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
@@ -7988,10 +7989,10 @@ window.DroneQR = (function () {
       try {
         if (!r1Arrow) {
           r1Arrow = new THREE.Group();
-          const m = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x9a6b00, emissiveIntensity: 0.6 });
+          const m = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x9a6b00, emissiveIntensity: 0.6, depthTest: false, depthWrite: false });   // ほかの物にかくれない
           const head = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 20), m); head.rotation.x = Math.PI;
           const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.45, 16), m); tail.position.y = 0.4;
-          r1Arrow.add(head); r1Arrow.add(tail);
+          r1Arrow.add(head); r1Arrow.add(tail); head.renderOrder = tail.renderOrder = 999; r1Arrow.scale.setScalar(1.35);
         }
         if (k < 0 || !r1Hand()) { r1Arrow.visible = false; return; }
         if (r1Arrow.parent !== simRoot) simRoot.add(r1Arrow);
@@ -9871,7 +9872,7 @@ window.DroneQR = (function () {
       if (only) document.getElementById('limitPanel').hidden = true;
       baseSetLeftView(only ? 'sim' : mode);
       if (only) document.getElementById('limitBtn').style.visibility = 'hidden';
-      document.getElementById('speedControl').classList.toggle('viewHidden', only);
+      document.getElementById('speedControl').classList.toggle('viewHidden', false);   // 応用ステージ：実行の速さ（倍速）を選べる
       // 変数では視点は固定（マウスで動かさない）。案内も出さない
       controls.enabled = true;   // 脱出ゲーム：ドラッグで部屋を見回せる
       document.getElementById('hint').classList.toggle('viewHidden', only);   // 変数では速さの切り替えは使わない
@@ -11132,7 +11133,9 @@ window.DroneQR = (function () {
       const key = currentUnit + ':' + roomStage();
       if (!force && key === escCamKey && unitMode() === 'var' && Math.abs((cameraFitAspect || 1) - (escCamAspect || 0)) < 0.05) return;
       escCamKey = key; escCamAspect = cameraFitAspect || 1;
+      controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI;
       escBaseFit();
+      try { controls.update(); const a = controls.getPolarAngle(); controls.minPolarAngle = controls.maxPolarAngle = a; } catch (e) { /* なし */ }   // 上下には動かない（左右だけ見回せる）
     };
     function resetView() { fitCamera(true); }
 
