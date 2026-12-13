@@ -5032,7 +5032,10 @@ return $.__chunk_javascript;
     { id: 'cmp17', kind: 'note', title: 'データ圧縮と動画', file: 'joho_cmp17_lab.html', gives: 'os' },
     { id: 'dsn18', kind: 'note', title: '情報デザインの手法', file: 'joho_dsn18_lab.html', gives: 'os' },
     { id: 'dsnTerms', kind: 'note', title: '情報デザイン用語', file: 'joho_design_terms_lab.html', gives: 'os' },
+    { id: 'dsn20', kind: 'note', title: '情報デザインの工夫', file: 'joho_dsn20_lab.html', gives: 'os' },
     { id: 'iro', kind: 'note', title: '図と色のデザイン', file: 'iro_lab.html', gives: 'os' },
+    { id: 'dsn22', kind: 'note', title: 'レイアウトとWebページ', file: 'joho_dsn22_lab.html', gives: 'os' },
+    { id: 'dsn23', kind: 'note', title: '情報デザインの実践', file: 'joho_dsn23_lab.html', gives: 'os' },
     { id: 'hw',     kind: 'note', title: 'ハードウェアとソフトウェア', file: 'hardware-software.html', gives: 'os' },
     { id: 'prog',   kind: 'note', title: 'プログラムが動くしくみ',     file: 'program-basic.html',     gives: 'cpu' },
     { id: 'net',    kind: 'note', title: 'インターネットのしくみ',     file: 'network-internet.html',  gives: 'router' },
@@ -5051,7 +5054,9 @@ return $.__chunk_javascript;
     { id: 'lin',  kind: 'escape', title: '応用ステージ（線形探索）', sub: '倉庫の謎',         rooms: '資料室 → 倉庫',         file: 'drone_search.html', ledger: 'ls2', gives: 'lan', needs: ['func'] },
     { id: 'bin',  kind: 'escape', title: '応用ステージ（二分探索）', sub: '地下倉庫の謎',     rooms: '記録室 → 地下倉庫',     file: 'drone_binary.html', ledger: 'bs2', gives: 'mem', needs: ['lin'] },
     { id: 'bub', kind: 'escape', title: '応用ステージ（バブルソート）', sub: '仕分け室の謎', rooms: '仕分け室 → 管制室', file: 'drone_bubble.html', ledger: 'bb2', gives: 'ssd', needs: ['bin'] },
-    { id: 'sel', kind: 'escape', title: '応用ステージ（選択ソート）', sub: '選別室の謎', rooms: '選別室 → 発令所', file: 'drone_select.html', ledger: 'sl2', gives: 'kbd', needs: ['bub'] }
+    { id: 'sel', kind: 'escape', title: '応用ステージ（選択ソート）', sub: '選別室の謎', rooms: '選別室 → 発令所', file: 'drone_select.html', ledger: 'sl2', gives: 'kbd', needs: ['bub'] },
+    { id: 'base2', kind: 'escape', title: '上級ステージ（10進数→2進数）', sub: '通信基地の謎', rooms: '変換室 → 通信室', file: 'drone_base2.html', ledger: 'bn2', gives: 'cam', needs: ['sel'] },
+    { id: 'sieve', kind: 'escape', title: '上級ステージ（エラトステネスのふるい）', sub: '暗号研究所の謎', rooms: '研究室 → 暗号室', file: 'drone_sieve.html', ledger: 'sv2', gives: 'hdd', needs: ['base2'] }
   ];
   var CFG = window.HUB_CONFIG || {};
   var ITEMS = Array.isArray(CFG.items) && CFG.items.length ? CFG.items : DEF_ITEMS;
@@ -5060,36 +5065,47 @@ return $.__chunk_javascript;
   // 班PCにつくもの。type：hard（ハード）・soft（ソフト）・cable（ケーブル）。can：できるようになること
   var GEAR = {
     board:   { type: 'hard',  name: 'マザーボード', can: 'ぶひんをつなぐ土台ができた' },
-    cpu:     { type: 'hard',  name: 'CPU',         can: 'プログラムの命令を実行できるようになった' },
+    cpu:     { type: 'hard',  name: 'CPU',         can: 'プログラムの命令を実行する部品が入った' },
+    ssd:     { type: 'hard',  name: 'SSD',         can: 'データを保存する場所ができた（速く読み書きできる）' },
     mem:     { type: 'hard',  name: 'メモリ',       can: '作業中のデータを、一時的におぼえておけるようになった' },
-    psu:     { type: 'hard',  name: '電源ユニット', can: 'コンセントの電気を、班PCで使える電気に変えられるようになった' },
-    hdd:     { type: 'hard',  name: 'HDD',         can: 'データを保存できるようになった（でも読み書きは少しおそい）' },
-    ssd:     { type: 'hard',  name: 'SSD',         can: 'データを保存できるようになった（HDDより速く読み書きできる）' },
-    disp:    { type: 'hard',  name: 'ディスプレイ', can: '結果を画面に映せるようになった' },
-    kbd:     { type: 'hard',  name: 'キーボード',   can: '文字を入力できるようになった' },
-    mouse:   { type: 'hard',  name: 'マウス',       can: '画面の中を指して、操作できるようになった' },
-    router:  { type: 'hard',  name: 'ルータ',       can: '班PCのネットワークと、インターネットを中継できるようになった' },
-    spk:     { type: 'hard',  name: 'スピーカー',   can: '音を出せるようになった' },
-    cam:     { type: 'hard',  name: 'Webカメラ',    can: '映像を取りこめるようになった' },
-    os:      { type: 'soft',  name: 'OS',          can: 'ハードウェアとアプリの仲立ちをする、基本のソフトが入った' },
-    browser: { type: 'soft',  name: 'Webブラウザ', can: 'Webページを見られるようになった（HTTPで通信）' },
-    doc:     { type: 'soft',  name: '文書アプリ',   can: '文章を書いて、保存できるようになった' },
+    psu:     { type: 'hard',  name: '電源ユニット（電源ケーブルつき）', can: 'コンセントの電気を、班PCで使える電気に変えられるようになった' },
+    case:    { type: 'hard',  name: '本体ケース',   can: 'ぶひんをケースに入れて、本体が完成した。電源が入る' },
+    disp:    { type: 'hard',  name: 'ディスプレイ（電源ケーブルつき）', can: '結果を映す画面ができた' },
+    hdmi:    { type: 'cable', name: 'HDMIケーブル', can: '本体とディスプレイがつながって、画面に映るようになった' },
+    kbd:     { type: 'hard',  name: 'キーボード（USBコードつき）', can: '文字を入力できるようになった' },
+    mouse:   { type: 'hard',  name: 'マウス（コードつき）', can: '画面の中を指して、クリックで操作できるようになった' },
+    os:      { type: 'soft',  name: 'OS',          can: 'ハードウェアとアプリの仲立ちをする、基本のソフトが入った。アプリを入れられる' },
+    printer: { type: 'hard',  name: 'プリンタ（電源ケーブルつき）', can: '紙に印刷する機械が来た' },
+    usb:     { type: 'cable', name: 'USBケーブル',  can: '本体とプリンタがつながった' },
+    driver:  { type: 'soft',  name: 'プリンタドライバ', can: 'OS がプリンタを動かせるようになった。印刷できる' },
+    onu:     { type: 'hard',  name: 'ONU（電源ケーブルつき）', can: '光回線の信号を、ネットワークの信号に変えられるようになった' },
+    router:  { type: 'hard',  name: 'ルータ（電源ケーブルつき）', can: '班PCのネットワークと、インターネットを中継できるようになった' },
+    lan:     { type: 'cable', name: 'LANケーブル',  can: '班PCとルータがつながった' },
+    tcpip:   { type: 'soft',  name: 'TCP/IP',      can: 'インターネットの通信のきまりで、データをやりとりできるようになった' },
+    secsoft: { type: 'soft',  name: 'セキュリティソフト', can: 'ウイルスやあやしい通信を見つけて、止められるようになった' },
+    browser: { type: 'soft',  name: 'Webブラウザ', can: 'Webページを表示するアプリが入った' },
+    http:    { type: 'soft',  name: 'HTTP',        can: 'Webサーバとやりとりするきまりで、Webページが見られるようになった' },
+    dns:     { type: 'soft',  name: 'DNS',         can: 'URL（名前）から IPアドレスを調べて、Webページを開けるようになった' },
+    sec:     { type: 'soft',  name: '暗号化（HTTPS）', can: '通信を暗号にして、安全にWebを使えるようになった' },
+    mail:    { type: 'soft',  name: 'メールアプリ', can: 'メールを送ったり、受け取ったりできるようになった' },
+    doc:     { type: 'soft',  name: '文書アプリ',   can: 'レポートや文章を作れるようになった' },
     sheet:   { type: 'soft',  name: '表計算アプリ', can: '表やグラフを作れるようになった' },
-    tcpip:   { type: 'soft',  name: 'TCP/IP',      can: 'インターネットの通信のきまり（プロトコル）で、データをやりとりできるようになった' },
-    mail:    { type: 'soft',  name: 'メールアプリ', can: 'メールサーバとやりとりして、メールを送ったり受け取ったりできるようになった' },
-    sec:     { type: 'soft',  name: '暗号化（HTTPS）', can: '通信を暗号にして、安全にやりとりできるようになった' },
-    pwr:     { type: 'cable', name: '電源コード',   can: 'コンセントから、班PCに電気が来るようになった' },
-    hdmi:    { type: 'cable', name: 'HDMIケーブル', can: '本体とディスプレイがつながった' },
-    usb:     { type: 'cable', name: 'USBケーブル',  can: 'キーボードとマウスが本体につながった' },
-    lan:     { type: 'cable', name: 'LANケーブル',  can: '班PCとルータがつながった' }
+    spk:     { type: 'hard',  name: 'スピーカー',   can: '音を出せるようになった' },
+    cam:     { type: 'hard',  name: 'Webカメラ・マイク', can: 'ビデオ通話ができるようになった' },
+    hdd:     { type: 'hard',  name: 'バックアップ用のHDD', can: 'データのコピーをとっておけるようになった' }
   };
-  // ぶひんが手に入る順：どの項目をクリアしても、クリアした数の順に、この順で1つずつ手に入る
-  //   ハードウェア → ケーブル → プロトコル → ソフトウェア（hub_config.js の partOrder で変えられる）
-  var DEF_ORDER = ['psu', 'board', 'cpu', 'mem', 'ssd', 'disp', 'kbd', 'mouse', 'router',   // ハードウェア
-    'pwr', 'hdmi', 'usb', 'lan',                                                             // ケーブル
-    'tcpip',                                                                                  // プロトコル
-    'os', 'browser', 'sec', 'mail', 'doc', 'sheet',                                           // ソフトウェア
-    'spk', 'cam', 'hdd'];                                                                     // 項目が増えたとき用
+  // ぶひんが手に入る順：どの項目をクリアしても、クリアした数の順に、この順で1つずつ手に入る（hub_config.js の partOrder で変えられる）
+  //   本体（6こで完成）→ 画面・入力 → OS → 印刷 → 通信 → 守る → Web → アプリ。電源ケーブルは、機器についてくる
+  var DEF_ORDER = ['board', 'cpu', 'ssd', 'mem', 'psu', 'case',           // 【本体完成・電源が入る】
+    'disp', 'hdmi',                                                       // 【画面に映る】
+    'kbd', 'mouse',                                                       // 【文字を入力できる】【クリックで操作できる】
+    'os',                                                                 // 【アプリを入れられる】
+    'printer', 'usb', 'driver',                                           // 【印刷できる】
+    'onu', 'router', 'lan', 'tcpip',                                      // 【インターネットにつながる】
+    'secsoft',                                                            // 【ウイルスやあやしい通信を止められる】
+    'browser', 'http',                                                    // 【Webページを見られる】
+    'dns',                                                                // 【URL（名前）で開ける】
+    'sec', 'mail', 'doc', 'sheet', 'spk', 'cam', 'hdd'];                  // 項目が増えたとき用
   var ORDER = (Array.isArray(CFG.partOrder) && CFG.partOrder.length ? CFG.partOrder : DEF_ORDER).filter(function (k, i, a) { return GEAR[k] && a.indexOf(k) === i; });
   // つぎに手に入るぶひん（もう全部手に入れていたら null）
   function nextPart() { var k = ORDER[parts().length]; return k ? { id: k, name: GEAR[k].name, can: GEAR[k].can, type: GEAR[k].type } : null; }
@@ -5097,33 +5113,39 @@ return $.__chunk_javascript;
 
   // 絵（viewBox 0 0 360 250）
   var PART_SVG = {
-    disp:  '<rect x="16" y="18" width="178" height="118" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="3"/><rect class="pcScreen" x="26" y="28" width="158" height="96" rx="3" fill="#0ea5e9"/><rect x="92" y="136" width="26" height="16" fill="#334155"/><rect x="70" y="150" width="70" height="8" rx="3" fill="#475569"/>',
+    disp:  '<rect x="16" y="18" width="178" height="118" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="3"/><rect class="pcScreen" x="26" y="28" width="158" height="96" rx="3" fill="#0ea5e9"/><rect x="92" y="136" width="26" height="16" fill="#334155"/><rect x="70" y="150" width="70" height="8" rx="3" fill="#475569"/><path d="M138 156 C 150 170, 132 200, 126 214" fill="none" stroke="#334155" stroke-width="2"/>',
     cam:   '<rect x="95" y="8" width="20" height="10" rx="4" fill="#334155"/><circle cx="105" cy="13" r="3" fill="#38bdf8"/>',
     spk:   '<rect x="200" y="96" width="22" height="58" rx="5" fill="#475569"/><circle cx="211" cy="112" r="6" fill="#1e293b"/><circle cx="211" cy="137" r="8" fill="#1e293b"/>',
     router:'<rect x="198" y="44" width="34" height="16" rx="3" fill="#334155"/><g fill="#4ade80"><circle cx="205" cy="52" r="1.6"/><circle cx="211" cy="52" r="1.6"/><circle cx="217" cy="52" r="1.6"/></g><line x1="204" y1="44" x2="201" y2="32" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/><line x1="226" y1="44" x2="229" y2="32" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>',
-    kbd:   '<rect x="22" y="172" width="160" height="30" rx="5" fill="#cbd5e1"/><g fill="#94a3b8"><rect x="30" y="178" width="144" height="5" rx="1"/><rect x="30" y="186" width="144" height="5" rx="1"/><rect x="60" y="194" width="84" height="4" rx="1"/></g>',
-    mouse: '<ellipse cx="204" cy="188" rx="10" ry="15" fill="#cbd5e1"/><line x1="204" y1="174" x2="204" y2="184" stroke="#94a3b8" stroke-width="2"/>',
+    kbd:   '<rect x="22" y="172" width="160" height="30" rx="5" fill="#cbd5e1"/><g fill="#94a3b8"><rect x="30" y="178" width="144" height="5" rx="1"/><rect x="30" y="186" width="144" height="5" rx="1"/><rect x="60" y="194" width="84" height="4" rx="1"/></g><path d="M182 186 C 214 204, 222 176, 238 172" fill="none" stroke="#94a3b8" stroke-width="2"/>',
+    mouse: '<ellipse cx="204" cy="188" rx="10" ry="15" fill="#cbd5e1"/><line x1="204" y1="174" x2="204" y2="184" stroke="#94a3b8" stroke-width="2"/><path d="M204 173 C 212 160, 226 166, 238 164" fill="none" stroke="#94a3b8" stroke-width="2"/>',
     board: '<rect x="244" y="34" width="90" height="120" rx="3" fill="#15803d"/><g stroke="#4ade80" stroke-width="1.2" opacity=".7"><path d="M250 44 h30 v20 M326 44 v40 h-20 M252 140 h40 v-12 M320 146 h-16"/></g>',
     cpu:   '<rect x="266" y="54" width="30" height="30" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="2"/><rect x="273" y="61" width="16" height="16" rx="2" fill="#334155"/>',
     mem:   '<rect x="306" y="46" width="7" height="58" rx="1.5" fill="#1d4ed8"/><rect x="317" y="46" width="7" height="58" rx="1.5" fill="#1d4ed8"/><g fill="#facc15"><rect x="307" y="96" width="5" height="6"/><rect x="318" y="96" width="5" height="6"/></g>',
     ssd:   '<rect x="248" y="162" width="34" height="14" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/><rect x="253" y="166" width="14" height="6" fill="#38bdf8"/>',
     hdd:   '<rect x="290" y="158" width="40" height="22" rx="2" fill="#64748b"/><circle cx="304" cy="169" r="7" fill="#cbd5e1"/><circle cx="304" cy="169" r="2" fill="#475569"/><line x1="314" y1="163" x2="324" y2="175" stroke="#334155" stroke-width="2"/>',
-    psu:   '<rect x="244" y="186" width="90" height="32" rx="3" fill="#475569"/><circle cx="314" cy="202" r="11" fill="#1e293b"/><path d="M314 192 v20 M304 202 h20 M307 195 l14 14 M321 195 l-14 14" stroke="#64748b" stroke-width="1.5"/><path d="M252 196 l8 -6 l-3 6 l8 0 l-8 8 l3 -6 z" fill="#facc15"/>',
-    // ソフト（左下の棚。ディスクの形）
-    os:      '<circle cx="12" cy="232" r="9" fill="#e2e8f0"/><circle cx="12" cy="232" r="2.5" fill="#94a3b8"/><text x="24" y="235.5" font-size="9" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">OS</text>',
-    browser: '<circle cx="48" cy="232" r="9" fill="#38bdf8"/><circle cx="48" cy="232" r="2.5" fill="#0369a1"/><text x="60" y="235.5" font-size="9" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">Web</text>',
-    doc:     '<circle cx="90" cy="232" r="9" fill="#60a5fa"/><circle cx="90" cy="232" r="2.5" fill="#1d4ed8"/><text x="102" y="235.5" font-size="9" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">文書</text>',
-    sheet:   '<circle cx="132" cy="232" r="9" fill="#4ade80"/><circle cx="132" cy="232" r="2.5" fill="#15803d"/><text x="144" y="235.5" font-size="9" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">表計算</text>',
-    tcpip:   '<circle cx="183" cy="232" r="9" fill="#a78bfa"/><circle cx="183" cy="232" r="2.5" fill="#6d28d9"/><text x="195" y="235.5" font-size="9" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">TCP/IP</text>',
-    mail:    '<circle cx="237" cy="232" r="9" fill="#fbbf24"/><circle cx="237" cy="232" r="2.5" fill="#b45309"/><text x="249" y="235.5" font-size="9" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">メール</text>',
-    sec:     '<circle cx="288" cy="232" r="9" fill="#f472b6"/><circle cx="288" cy="232" r="2.5" fill="#be185d"/><text x="300" y="235.5" font-size="9" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">暗号化</text>',
-    // ケーブル
-    pwr:   '<path d="M334 208 C 350 208, 344 226, 352 228" fill="none" stroke="#f87171" stroke-width="3.5" stroke-linecap="round"/><rect x="348" y="220" width="10" height="14" rx="2" fill="#e2e8f0"/>',
+    psu:   '<rect x="244" y="186" width="90" height="32" rx="3" fill="#475569"/><circle cx="314" cy="202" r="11" fill="#1e293b"/><path d="M314 192 v20 M304 202 h20 M307 195 l14 14 M321 195 l-14 14" stroke="#64748b" stroke-width="1.5"/><path d="M252 196 l8 -6 l-3 6 l8 0 l-8 8 l3 -6 z" fill="#facc15"/><path d="M334 208 C 350 208, 344 226, 352 228" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/><rect x="348" y="220" width="10" height="14" rx="2" fill="#e2e8f0"/>',
+    case:  '<rect x="236" y="22" width="106" height="202" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="3"/>',
+    printer: '<rect x="150" y="156" width="40" height="14" rx="3" fill="#cbd5e1"/><rect x="156" y="148" width="28" height="9" fill="#f8fafc" stroke="#94a3b8" stroke-width=".8"/><rect x="155" y="166" width="30" height="3" fill="#475569"/><circle cx="184" cy="161" r="1.6" fill="#4ade80"/><path d="M152 168 C 140 176, 146 206, 140 214" fill="none" stroke="#334155" stroke-width="2"/>',
+    onu:   '<rect x="200" y="6" width="34" height="13" rx="3" fill="#e2e8f0"/><circle cx="205" cy="12.5" r="1.5" fill="#22c55e"/><circle cx="210" cy="12.5" r="1.5" fill="#22c55e"/><text x="231" y="15" text-anchor="end" font-size="6" font-weight="800" fill="#334155" font-family="system-ui,sans-serif">ONU</text><path d="M217 19 C 217 30, 214 36, 215 44" fill="none" stroke="#facc15" stroke-width="1.5"/>',
+    // ソフト（下の棚。ディスクの形。2だん）
+    os: '<circle cx="10" cy="228" r="7" fill="#e2e8f0"/><circle cx="10" cy="228" r="2" fill="#94a3b8"/><text x="20" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">OS</text>',
+    driver: '<circle cx="44" cy="228" r="7" fill="#cbd5e1"/><circle cx="44" cy="228" r="2" fill="#475569"/><text x="54" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">ドライバ</text>',
+    tcpip: '<circle cx="98" cy="228" r="7" fill="#a78bfa"/><circle cx="98" cy="228" r="2" fill="#6d28d9"/><text x="108" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">TCP/IP</text>',
+    secsoft: '<circle cx="148" cy="228" r="7" fill="#34d399"/><circle cx="148" cy="228" r="2" fill="#047857"/><text x="158" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">セキュリティ</text>',
+    browser: '<circle cx="218" cy="228" r="7" fill="#38bdf8"/><circle cx="218" cy="228" r="2" fill="#0369a1"/><text x="228" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">ブラウザ</text>',
+    http: '<circle cx="272" cy="228" r="7" fill="#f9a8d4"/><circle cx="272" cy="228" r="2" fill="#be185d"/><text x="282" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">HTTP</text>',
+    dns: '<circle cx="10" cy="247" r="7" fill="#fde68a"/><circle cx="10" cy="247" r="2" fill="#b45309"/><text x="20" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">DNS</text>',
+    sec: '<circle cx="48" cy="247" r="7" fill="#f472b6"/><circle cx="48" cy="247" r="2" fill="#be185d"/><text x="58" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">HTTPS</text>',
+    mail: '<circle cx="98" cy="247" r="7" fill="#fbbf24"/><circle cx="98" cy="247" r="2" fill="#b45309"/><text x="108" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">メール</text>',
+    doc: '<circle cx="146" cy="247" r="7" fill="#60a5fa"/><circle cx="146" cy="247" r="2" fill="#1d4ed8"/><text x="156" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">文書</text>',
+    sheet: '<circle cx="184" cy="247" r="7" fill="#4ade80"/><circle cx="184" cy="247" r="2" fill="#15803d"/><text x="194" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">表計算</text>',
+    // ケーブル（電源ケーブルは、それぞれの機器の絵に入っている）
     hdmi:  '<path d="M238 70 C 218 70, 226 112, 194 112" fill="none" stroke="#f87171" stroke-width="3.5" stroke-linecap="round"/>',
-    usb:   '<path d="M182 186 C 214 204, 222 176, 238 172 M204 173 C 212 160, 226 164, 238 164" fill="none" stroke="#f87171" stroke-width="3" stroke-linecap="round"/>',
+    usb:   '<path d="M190 160 C 202 150, 226 158, 238 156" fill="none" stroke="#f87171" stroke-width="3" stroke-linecap="round"/>',
     lan:   '<path d="M238 96 C 222 96, 226 70, 216 60" fill="none" stroke="#f87171" stroke-width="3.5" stroke-linecap="round"/>'
   };
-  var DRAW_ORDER = ['disp', 'cam', 'spk', 'router', 'kbd', 'mouse', 'board', 'cpu', 'mem', 'ssd', 'hdd', 'psu', 'os', 'browser', 'doc', 'sheet', 'tcpip', 'mail', 'sec', 'pwr', 'hdmi', 'usb', 'lan'];
+  var DRAW_ORDER = ['case', 'disp', 'cam', 'spk', 'onu', 'router', 'printer', 'kbd', 'mouse', 'board', 'cpu', 'mem', 'ssd', 'hdd', 'psu', 'os', 'driver', 'tcpip', 'secsoft', 'browser', 'http', 'dns', 'sec', 'mail', 'doc', 'sheet', 'hdmi', 'usb', 'lan'];
   var CASE_SVG = '<rect x="236" y="22" width="106" height="202" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="3"/>';
   var OUTLETS = '<g opacity=".6"><rect x="347" y="218" width="12" height="18" rx="2" fill="#334155"/></g><line x1="14" y1="216" x2="240" y2="216" stroke="#1e293b" stroke-width="1"/>';
 
@@ -5199,39 +5221,43 @@ return $.__chunk_javascript;
   function owned() { var own = {}; parts().forEach(function (p) { own[p.id] = 1; }); return own; }
   function pcState(own) {
     own = own || owned();
-    var store = own.ssd || own.hdd;
-    var power = own.psu && own.pwr, post = power && own.board && own.cpu && own.mem, boot = post && store && own.os;
-    var screen = post && own.disp && own.hdmi, shown = boot && screen, input = own.kbd && own.mouse && own.usb, usable = shown && input;
-    var net = usable && own.lan && own.router && own.tcpip;
-    var st = { power: power, post: post, boot: boot, shown: shown, usable: usable, net: net, web: net && own.browser, fast: !!own.ssd };
+    var inner = ['board', 'cpu', 'ssd', 'mem', 'psu'], miss = inner.filter(function (k) { return !own[k]; });
+    var power = !miss.length && !!own.case, post = power, boot = post && !!own.os;
+    var screen = post && own.disp && own.hdmi, shown = boot && screen, input = own.kbd && own.mouse, usable = shown && input;
+    var print = usable && own.printer && own.usb && own.driver;
+    var net = usable && own.onu && own.router && own.lan && own.tcpip;
+    var web = net && own.browser && own.http;
+    var st = { power: power, post: post, boot: boot, shown: shown, usable: usable, print: !!print, net: !!net, web: !!web, fast: !!own.ssd };
     var m = function (lv, msg) { st.lv = lv; st.msg = msg; return st; };
+    var nm = function (k) { return GEAR[k].name.replace(/（.*）/, ''); };
     var n = Object.keys(own).length;
     if (!n) return m(0, 'まだ ぶひん がない');
-    // ① ハードウェアを集めているあいだ（まだ電気が来ていない）
-    if (!own.psu) return m(1, 'ぶひんはあるが、電源が入らない（電源ユニットがない）');
-    if (!own.pwr) {
-      var hard = ['board', 'cpu', 'mem', 'ssd', 'hdd', 'disp', 'kbd', 'mouse', 'router'].filter(function (k) { return own[k]; }).map(function (k) { return GEAR[k].name; });
-      return m(1, '組み立て中：ハードウェアが ' + (hard.length + 1) + ' こ そろった。でも、コンセントにつながっていないので、まだ電気が来ない（電源コードがない）');
+    // ① 本体を組み立てているあいだ
+    if (miss.length) return m(1, '組み立て中：本体のぶひんが ' + (inner.length - miss.length) + ' / 5 そろった（まだ：' + miss.map(nm).join('・') + '）');
+    if (!own.case) return m(1, '本体のぶひんはそろった。ケースに入れると、本体が完成する（本体ケースがない）');
+    // ② 本体が完成：画面 → 入力 → OS
+    if (!own.disp) return m(2, '本体が完成して、電源が入った！ でも、画面がない（ディスプレイがない）');
+    if (!own.hdmi) return m(2, 'ディスプレイの電源は入ったが、本体とつながっていない（HDMIケーブルがない）');
+    if (!own.kbd) return m(3, '画面に映った！ でも、文字を入力できない（キーボードがない）');
+    if (!own.mouse) return m(3, '文字を入力できる！ でも、クリックで操作できない（マウスがない）');
+    if (!own.os) return m(4, 'キーボードとマウスで操作できる。でも、OS が入っていないので「起動できるものがありません」と出るだけ（OSがない）');
+    // ③ 班PCとして使える：できることが、1つずつ増える
+    var can = ['アプリを入れられる'];
+    if (print) can.push('印刷できる');
+    if (net) can.push('インターネットにつながる');
+    if (net && own.secsoft) can.push('ウイルスやあやしい通信を止められる');
+    if (web) can.push(own.dns ? 'URL で Webページを開ける' : 'Webページを見られる（IPアドレスで）');
+    if (web && own.dns && own.sec) can.push('安全に Web を使える');
+    ['mail', 'doc', 'sheet'].forEach(function (k) { if (own[k]) can.push(nm(k) + 'が使える'); });
+    // つぎにそろえるもの（いま組み立てているまとまり）
+    var groups = [[['printer', 'usb', 'driver'], '印刷できる'], [['onu', 'router', 'lan', 'tcpip'], 'インターネットにつながる'], [['secsoft'], 'ウイルスを止められる'],
+      [['browser', 'http'], 'Webページを見られる'], [['dns'], 'URL で開ける'], [['sec'], '安全に Web を使える']];
+    var next = '';
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i], lack = g[0].filter(function (k) { return !own[k]; });
+      if (lack.length) { if (lack.length < g[0].length) next = '（あと ' + lack.map(nm).join('・') + ' で、' + g[1] + '）'; break; }
     }
-    if (!own.board) return m(1, '電気は来たが、ぶひんをつなぐ土台がないので動かない（マザーボードがない）');
-    if (!own.cpu) return m(1, '電源は入るが、命令を実行する部品がないので動かない（CPUがない）');
-    if (!own.mem) return m(1, '電源は入るが、作業する場所がないので動き出せない（メモリがない）');
-    // ② 電源が入った：ケーブルがつながるたびに、できることが増える
-    if (!own.disp) return m(2, '電源が入って動き出した！ でも、画面がないので何も見えない（ディスプレイがない）');
-    if (!own.hdmi) return m(2, '電源が入って動き出した！ でも、ディスプレイにつながっていないので何も映らない（HDMIケーブルがない）');
-    if (!boot) {
-      var why = !store ? 'データをしまう場所がない（SSD か HDD がない）' : 'OS が入っていないので、「起動できるものがありません」と出るだけ（OS がない）';
-      var more = (input ? ' キーボードとマウスは、本体につながった。' : (own.kbd || own.mouse) && !own.usb ? ' キーボードとマウスは、まだ本体につながっていない（USBケーブルがない）。' : '') +
-        (own.router && own.lan ? ' ルータとも、LANケーブルでつながった。' : '') + (own.tcpip ? ' 通信のきまり（TCP/IP）も用意できた。' : '');
-      return m(3, '画面に文字が映った！ でも、' + why + '。' + more);
-    }
-    // ③ OS が入った：班PCとして使える
-    var slow = own.ssd ? '' : '（HDDなので、起動に時間がかかる）';
-    if (!own.kbd || !own.mouse) return m(4, '起動して画面に映った！ でも、' + (!own.kbd && !own.mouse ? 'キーボードとマウス' : !own.kbd ? 'キーボード' : 'マウス') + 'がないので操作できない' + slow);
-    if (!own.usb) return m(4, '起動して画面に映った！ でも、キーボードとマウスが本体につながっていない（USBケーブルがない）');
-    if (!net) return m(5, '🎉 班PCが使えるようになった！ ' + (!own.router ? '（インターネットには、ルータがないのでつながらない）' : !own.lan ? '（インターネットには、LANケーブルがないのでつながらない）' : '（インターネットには、通信のきまり TCP/IP がないのでつながらない）') + slow);
-    if (!own.browser) return m(6, '🎉 班PCが使えるようになった！ インターネットにもつながった（Webブラウザがあれば、Webページが見られる）' + slow);
-    return m(7, '🎉 班PCが使えるようになった！ インターネットにつながって、Webページも見られる' + (own.sec ? '（暗号化で安全に）' : '') + slow);
+    return m(web ? 8 : net ? 7 : print ? 6 : 5, '🎉 班PCが使えるようになった！ ' + can.join('・') + next);
   }
   function pcSvg(hi, cls) {
     var own = owned(), st = pcState(own);
@@ -5240,14 +5266,15 @@ return $.__chunk_javascript;
       var has = !!own[k];
       return '<g class="' + (has ? 'pcHas' : 'pcGhost') + (k === hi ? ' pcHi' : '') + '">' + PART_SVG[k] + '</g>';
     }).join('');
-    return '<svg class="' + (cls || 'pcSvg') + '" viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="班PCの完成状況">' +
+    return '<svg class="' + (cls || 'pcSvg') + '" viewBox="0 0 360 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="班PCの完成状況">' +
       '<style>.pcGhost *{fill:none!important;stroke:#64748b!important;stroke-width:1.3!important;stroke-dasharray:4 3}.pcGhost{opacity:.55}.pcGhost text{fill:#64748b!important;stroke:none!important}' +
+      '.xmL{animation:xmL 1.6s steps(2) infinite}.xmL2{animation-delay:.8s}@keyframes xmL{50%{opacity:.25}}' +
       '.pcHi{animation:pcHi 1.2s ease-in-out infinite}.pcHi path{stroke-width:5!important}@keyframes pcHi{0%,100%{filter:drop-shadow(0 0 0 #facc15)}50%{filter:drop-shadow(0 0 6px #facc15)}}' +
-      (st.shown ? '' : '.pcHas .pcScreen{fill:#020617!important}') + '@media (prefers-reduced-motion:reduce){.pcHi{animation:none;filter:drop-shadow(0 0 4px #facc15)}}</style>' +
-      OUTLETS + CASE_SVG + g +
-      (own.disp && own.hdmi && st.post && !st.boot ? '<text x="34" y="46" font-size="9" font-weight="700" fill="#e2e8f0" font-family="ui-monospace,Consolas,monospace">No bootable device.</text><text x="34" y="60" font-size="9" fill="#94a3b8" font-family="ui-monospace,Consolas,monospace">Insert boot disk_</text>' : '') +
+      '@media (prefers-reduced-motion:reduce){.pcHi{animation:none;filter:drop-shadow(0 0 4px #facc15)}}</style>' +
+      OUTLETS + g + xmasSvg(hi) + (own.disp && !st.post ? '<text x="105" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">本体の電源が入っていない</text>' : own.disp && !own.hdmi ? '<text x="105" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">信号がありません（HDMI）</text>' : '') +
+      (own.disp && own.hdmi && st.post && !st.boot ? '<text x="34" y="46" font-size="9" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">No bootable device.</text><text x="34" y="60" font-size="9" fill="#fff" font-family="ui-monospace,Consolas,monospace">Insert boot disk_</text>' : '') +
       (st.shown ? '<g font-family="system-ui,sans-serif"><text x="105" y="80" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">' + (st.usable ? '班PC Ready!' : 'Hello!') + '</text><g fill="#e0f2fe" opacity=".85"><rect x="34" y="34" width="14" height="12" rx="2"/><rect x="34" y="52" width="14" height="12" rx="2"/><rect x="34" y="70" width="14" height="12" rx="2"/></g><rect x="26" y="114" width="158" height="10" fill="#0369a1"/></g>' : '') +
-      (st.power && own.board ? '<circle cx="330" cy="30" r="3" fill="' + (st.post ? '#4ade80' : '#f59e0b') + '"/>' : '') + (st.shown && st.web ? '<text x="180" y="121" text-anchor="end" font-size="9" fill="#fff" font-family="system-ui,sans-serif">🌐</text>' : '') + (st.shown ? '<text x="30" y="121" font-size="7" fill="#e0f2fe" font-family="system-ui,sans-serif">' + (st.fast ? 'SSD' : 'HDD') + '</text>' : '') +
+      (st.power && own.board ? '<circle cx="330" cy="30" r="3" fill="' + (st.post ? '#4ade80' : '#f59e0b') + '"/>' : '') + (st.shown && st.web ? '<text x="180" y="121" text-anchor="end" font-size="9" fill="#fff" font-family="system-ui,sans-serif">🌐</text>' : '') + (st.shown ? '<text x="30" y="121" font-size="7" fill="#fff" font-family="system-ui,sans-serif">' + (st.fast ? 'SSD' : 'HDD') + '</text>' : '') +
       '</svg>';
   }
 
@@ -5261,7 +5288,7 @@ return $.__chunk_javascript;
       '<div style="max-width:300px;margin:6px auto">' + pcSvg(p.id, 'pcSvgCard').replace('<svg ', '<svg style="width:100%;height:auto;display:block" ') + '</div>' +
       '<div style="font-size:20px;font-weight:900;color:#fef3c7">' + p.name + '</div>' +
       '<div style="font-size:14px;color:#cbd5e1">' + p.can + '</div>' +
-      '<div style="margin-top:6px;font-size:13px;color:#94a3b8">いまの班PC：' + pcState().msg + '</div>' +
+      '<div style="margin-top:6px;font-size:13px;color:#94a3b8;word-break:keep-all;overflow-wrap:anywhere">いまの班PC：' + pcState().msg + '</div>' +
       (opt.link === false ? '' : '<a href="index.html" style="display:inline-block;margin-top:8px;background:#0ea5e9;color:#fff;border-radius:10px;padding:6px 16px;text-decoration:none">📱 Tの端末にもどる</a>') +
       '</div>';
   }
@@ -5304,10 +5331,152 @@ return $.__chunk_javascript;
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
   }
 
+  // ---- 期間限定（クリスマス）のぶひん：配列ステージのクリスマス版を脱出すると、プレゼント箱から1つ出る ----
+  //   hub_config.js の xmas: { from: '12-01', to: '12-25' } で期間を決める（月-日）。URL に ?xmas=on をつけると、期間外でも確かめられる
+  var XMAS_GEAR = {
+    light:  { type: 'xmas', name: '本体のLEDイルミ', can: '本体のケースが、クリスマスの色に光るようになった' },
+    kbdl:   { type: 'xmas', name: 'キーボードのイルミ', can: 'キーボードのキーが、赤と緑に光るようになった' },
+    mousel: { type: 'xmas', name: 'マウスのイルミ', can: 'マウスが、金色に光るようになった' },
+    hat:    { type: 'xmas', name: 'サンタ帽', can: 'ディスプレイに、サンタ帽をかぶせた' },
+    tree:   { type: 'xmas', name: 'ミニツリー', can: '班PCの上に、小さなツリーをかざった' },
+    star:   { type: 'xmas', name: '星のステッカー', can: '本体に、金色の星のステッカーをはった' },
+    stkt:   { type: 'xmas', name: 'ツリーのステッカー', can: '本体に、クリスマスツリーのステッカーをはった' },
+    stks:   { type: 'xmas', name: '雪だるまのステッカー', can: 'ディスプレイのスタンドに、雪だるまのステッカーをはった' },
+    snow:   { type: 'xmas', name: '雪の壁紙', can: '画面の背景に、雪がふるようになった' },
+    bell:   { type: 'xmas', name: 'ベルの通知音', can: '知らせが来ると、ベルが鳴るようになった' },
+    appS:   { type: 'xmas', name: 'サンタ追跡アプリ', can: 'サンタが今どこを飛んでいるか、地図で見られるようになった' },
+    appC:   { type: 'xmas', name: 'カードづくりアプリ', can: 'クリスマスカードを作れるようになった' },
+    appM:   { type: 'xmas', name: 'ジングルベル演奏アプリ', can: 'キーボードで、ジングルベルを演奏できるようになった' },
+    printer:{ type: 'xmas', name: 'プリンタ', can: '作ったものを、紙に印刷できるようになった' },
+  };
+  var XMAS_ORDER = ['snow', 'kbdl', 'light', 'mousel', 'hat', 'tree', 'star', 'stkt', 'stks', 'bell', 'appS', 'appC', 'appM'];   // この順に出る（つける機器があるものの中で、いちばん前）
+  var XMAS_SVG = {
+    snow:  '<rect x="26" y="28" width="158" height="96" rx="3" fill="#1e3a8a"/><path d="M26 106 Q60 96 100 104 T184 100 V124 H26 Z" fill="#f8fafc"/><g><polygon points="160,74 150,92 170,92" fill="#16a34a"/><polygon points="160,84 148,104 172,104" fill="#15803d"/><rect x="158" y="104" width="4" height="4" fill="#78350f"/><circle cx="160" cy="73" r="2.4" fill="#facc15"/></g><g fill="#fff"><circle cx="40" cy="40" r="2"/><circle cx="70" cy="60" r="1.5"/><circle cx="104" cy="36" r="2.2"/><circle cx="140" cy="54" r="1.6"/><circle cx="120" cy="88" r="1.4"/><circle cx="52" cy="84" r="1.6"/><circle cx="92" cy="72" r="2"/><circle cx="176" cy="44" r="1.5"/><circle cx="32" cy="64" r="1.4"/></g>',
+    hat:   '<path d="M20 22 Q40 -2 66 4 L62 22 Z" fill="#dc2626"/><rect x="14" y="16" width="54" height="9" rx="4.5" fill="#f8fafc"/><circle cx="68" cy="5" r="5" fill="#f8fafc"/>',
+    tree:  '<g><polygon points="289,2 280,12 298,12" fill="#16a34a"/><polygon points="289,7 277,19 301,19" fill="#15803d"/><rect x="287" y="19" width="4" height="3" fill="#78350f"/><circle cx="289" cy="2" r="2" fill="#facc15"/><circle cx="285" cy="15" r="1.2" fill="#f87171"/><circle cx="293" cy="11" r="1.2" fill="#60a5fa"/></g>',
+    light: '<g><circle class="xmL" cx="244" cy="24" r="2.6" fill="#f87171"/><circle class="xmL xmL2" cx="257" cy="24" r="2.6" fill="#4ade80"/><circle class="xmL" cx="270" cy="24" r="2.6" fill="#facc15"/><circle class="xmL xmL2" cx="310" cy="24" r="2.6" fill="#60a5fa"/><circle class="xmL" cx="323" cy="24" r="2.6" fill="#f87171"/><circle class="xmL xmL2" cx="336" cy="24" r="2.6" fill="#4ade80"/><circle class="xmL" cx="339" cy="60" r="2.6" fill="#facc15"/><circle class="xmL xmL2" cx="339" cy="100" r="2.6" fill="#f87171"/><circle class="xmL" cx="339" cy="140" r="2.6" fill="#60a5fa"/><circle class="xmL xmL2" cx="339" cy="180" r="2.6" fill="#4ade80"/><circle class="xmL" cx="239" cy="80" r="2.6" fill="#f87171"/><circle class="xmL xmL2" cx="239" cy="130" r="2.6" fill="#facc15"/><circle class="xmL" cx="239" cy="180" r="2.6" fill="#4ade80"/></g>',
+    kbdl:  '<g opacity=".85"><rect class="xmL" x="30" y="178" width="72" height="5" rx="1" fill="#ef4444"/><rect class="xmL xmL2" x="102" y="178" width="72" height="5" rx="1" fill="#22c55e"/><rect class="xmL xmL2" x="30" y="186" width="72" height="5" rx="1" fill="#22c55e"/><rect class="xmL" x="102" y="186" width="72" height="5" rx="1" fill="#ef4444"/><rect class="xmL" x="60" y="194" width="84" height="5" rx="1" fill="#facc15"/></g>',
+    mousel:'<ellipse class="xmL" cx="204" cy="188" rx="13" ry="18" fill="none" stroke="#facc15" stroke-width="2.5"/>',
+    bell:  '<g><path d="M204 96 Q204 84 211 84 Q218 84 218 96 L220 99 L202 99 Z" fill="#facc15" stroke="#b45309" stroke-width="1"/><circle cx="211" cy="101" r="2" fill="#b45309"/><path d="M207 82 l4 3 l4 -3" fill="none" stroke="#dc2626" stroke-width="2"/></g>',
+    star:  '<polygon points="320,118 323,126 331,126 325,131 327,139 320,134 313,139 315,131 309,126 317,126" fill="#facc15" stroke="#b45309" stroke-width="1"/>',
+    stkt:  '<g><rect x="242" y="114" width="22" height="26" rx="4" fill="#f8fafc"/><polygon points="253,117 245,128 261,128" fill="#16a34a"/><polygon points="253,122 244,135 262,135" fill="#15803d"/><rect x="251" y="135" width="4" height="3" fill="#78350f"/><circle cx="253" cy="117" r="1.6" fill="#facc15"/></g>',
+    stks:  '<g transform="translate(105 141) scale(.75)"><circle cx="0" cy="6" r="6" fill="#f8fafc" stroke="#94a3b8" stroke-width=".8"/><circle cx="0" cy="-4" r="4.2" fill="#f8fafc" stroke="#94a3b8" stroke-width=".8"/><rect x="-4" y="-10" width="8" height="2" fill="#111827"/><rect x="-2" y="-14" width="4" height="4" fill="#111827"/><circle cx="-1.4" cy="-4.5" r=".7" fill="#111827"/><circle cx="1.4" cy="-4.5" r=".7" fill="#111827"/><path d="M-3 0 h7" stroke="#dc2626" stroke-width="1.6"/></g>',
+    appS:  '<g><rect x="166" y="32" width="14" height="14" rx="3" fill="#b91c1c"/><text x="173" y="42.5" text-anchor="middle" font-size="9">🎅</text></g>',
+    appM:  '<g><rect x="166" y="66" width="14" height="14" rx="3" fill="#1d4ed8"/><text x="173" y="76.5" text-anchor="middle" font-size="9">🔔</text></g>',
+    appC:  '<g><rect x="166" y="49" width="14" height="14" rx="3" fill="#15803d"/><text x="173" y="59.5" text-anchor="middle" font-size="9">💌</text></g>',
+  };
+  // できること（カードづくりアプリとプリンタは、そろうと印刷できる）
+  function xmasCan(k) {
+    var g = XMAS_GEAR[k], got = xmasGot();
+    if (k === 'appC') return pcState().print ? 'クリスマスカードを作って、プリンタで印刷できるようになった' : 'クリスマスカードを作れるようになった（プリンタ・USBケーブル・プリンタドライバがそろうと、印刷もできる）';
+    return g ? g.can : '';
+  }
+  function xmasRange() { var x = (window.HUB_CONFIG || {}).xmas || {}; return { from: x.from || '12-01', to: x.to || '12-25' }; }
+  function xmasOn(d) {
+    try { if (/[?&]xmas=on\b/.test(location.search)) return true; } catch (e) { /* なし */ }
+    d = d || new Date();
+    var R = xmasRange(), md = ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    return md >= R.from && md <= R.to;
+  }
+  function xmasRec(r) {
+    if (!r.xmas || typeof r.xmas !== 'object') r.xmas = {}; if (!Array.isArray(r.xmas.got)) r.xmas.got = []; if (!r.xmas.box || typeof r.xmas.box !== 'object') r.xmas.box = {};
+    if (r.xmas.v !== 2) xmasRedo(r.xmas);
+    return r.xmas;
+  }
+  // 順番を決める前（ランダムだったころ）に開けた箱の中身を、いまの順に入れかえる（1回だけ）
+  //   ステージの順（配列 → 関数 → 線形探索 → 二分探索 → バブルソート → 選択ソート）、同じステージは開けた順
+  function xmasRedo(x) {
+    var st = ['', 'fn|', 'ls|', 'bs|', 'bb|', 'sl|'], pre = /^(fn|ls|bs|bb|sl)\|/;
+    var keys = Object.keys(x.box).filter(function (k) { return x.box[k]; });
+    var unit = function (k) { var m = k.match(pre); return m ? m[1] + '|' : ''; };
+    keys.sort(function (a, b) { var d = st.indexOf(unit(a)) - st.indexOf(unit(b)); return d || (Number(a.split('|').pop()) || 0) - (Number(b.split('|').pop()) || 0); });
+    var got = [];
+    keys.forEach(function (k) { var ok = XMAS_ORDER.filter(function (g) { return got.indexOf(g) < 0 && xmasCanGet(g); }); var g = ok[0] || ''; x.box[k] = g; if (g) got.push(g); });
+    x.got = got; x.v = 2;
+    try { var r = read(KEY) || {}; r.xmas = x; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* なし */ }
+  }
+  function xmasGot() { return xmasRec(rec()).got.filter(function (k) { return XMAS_GEAR[k]; }); }
+  // プレゼント箱（key ごとに1つ）。まだ開けていなければ undefined、開けたら出たぶひん（全部そろっていたら ''）
+  function xmasBox(key) { return xmasRec(rec()).box[key]; }
+  // 期間限定のぶひんは、つける先の機器（ふつうのぶひん）を持っているときだけ出る
+  var XMAS_NEED = { light: ['case'], tree: ['case'], star: ['case'], stkt: ['case'], kbdl: ['kbd'], mousel: ['mouse'],
+    hat: ['disp'], stks: ['disp'], snow: ['disp', 'os'], bell: ['os'], appS: ['os'], appC: ['os'], appM: ['os'] };
+  function xmasCanGet(k) { var own = owned(); return (XMAS_NEED[k] || []).every(function (n) { return own[n]; }); }
+  function xmasNeedTxt(k) { var own = owned(); return (XMAS_NEED[k] || []).filter(function (n) { return !own[n]; }).map(function (n) { return GEAR[n].name.replace(/（.*）/, ''); }).join('・'); }
+  // プレゼント箱を開ける。出せるぶひんがまだないとき（つける機器がない）は、開けずに null
+  function xmasOpen(key) {
+    var r = rec(), x = xmasRec(r);
+    if (x.box[key] !== undefined) return x.box[key];
+    var rest = XMAS_ORDER.filter(function (k) { return x.got.indexOf(k) < 0; });
+    var ok = rest.filter(xmasCanGet);
+    if (rest.length && !ok.length) return null;
+    var k = ok.length ? ok[0] : '';
+    x.box[key] = k; if (k) x.got.push(k); x.v = 2;
+    save(r);
+    return k;
+  }
+  // そのステージ（'array' か 'fn'）のプレゼント箱から出たぶひん
+  function xmasFrom(unit) {
+    var box = xmasRec(rec()).box;
+    var pre = /^(fn|ls|bs|bb|sl)\|/;
+    return Object.keys(box).filter(function (k) { return unit === 'array' ? !pre.test(k) : k.indexOf(unit + '|') === 0; }).map(function (k) { return box[k]; }).filter(function (k) { return XMAS_GEAR[k]; });
+  }
+  function xmasSvg(hi) {
+    return xmasGot().map(function (k) { return '<g class="pcXmas' + (k === hi ? ' pcHi' : '') + '"><title>' + XMAS_GEAR[k].name + '</title>' + XMAS_SVG[k] + '</g>'; }).join('');
+  }
+  // 期間限定のぶひんの一覧（持っているものに ✓。hi は、いま手に入れたもの）
+  function xmasList(hi) {
+    var got = xmasGot();
+    return '<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px">' + XMAS_ORDER.map(function (k) {
+      var has = got.indexOf(k) >= 0, now = k === hi;
+      return '<span style="display:inline-block;white-space:nowrap;border-radius:999px;padding:2px 9px;font:800 12px/1.6 system-ui,sans-serif;' +
+        (now ? 'background:#facc15;color:#14532d' : has ? 'background:#166534;color:#f0fdf4;border:1px solid #4ade80' : 'background:transparent;color:#94a3b8;border:1px dashed #64748b') + '">' +
+        (has ? '✓ ' : '') + XMAS_GEAR[k].name + (!has && !xmasCanGet(k) ? '（' + xmasNeedTxt(k) + 'がいる）' : '') + '</span>';
+    }).join('') + '</div>';
+  }
+  function xmasCard(k) {
+    var g = XMAS_GEAR[k]; if (!g) return '';
+    return '<div style="margin:14px auto;max-width:560px;background:#14532d;border:3px solid #facc15;border-radius:14px;padding:14px 18px;color:#f0fdf4;font:700 15px/1.7 system-ui,sans-serif;text-align:center">' +
+      '<div style="color:#fde68a;font-size:17px;font-weight:900">🎄 プレゼントの中身は…</div>' +
+      '<div style="font-size:24px;font-weight:900;color:#fef3c7;margin:4px 0 2px">🎁 ' + g.name + '</div>' +
+      '<div style="font-size:14px;color:#dcfce7">' + xmasCan(k) + '</div>' +
+      '<div style="max-width:300px;margin:6px auto">' + pcSvg(k, 'pcSvgCard').replace('<svg ', '<svg style="width:100%;height:auto;display:block" ') + '</div>' +
+      '<div style="font-size:12px;color:#bbf7d0">班PCの絵の、光っている所に かざった</div>' +
+      '<div style="margin-top:6px;font-size:13px;color:#cbd5e1;word-break:keep-all;overflow-wrap:anywhere">いまの班PC：' + pcState().msg + '</div>' +
+      '<div style="margin-top:8px;font-size:13px;color:#bbf7d0">期間限定の ぶひん：' + xmasGot().length + ' / ' + XMAS_ORDER.length + '</div>' + xmasList(k) +
+      '<a href="index.html" style="display:inline-block;margin-top:10px;background:#0ea5e9;color:#fff;border-radius:10px;padding:6px 16px;text-decoration:none">📱 Tの端末で班PCを見る</a></div>';
+  }
+
+  // ---- 超難問の班（hub_config.js の hard: ['1組3班', '2組'] のように書く。'2組' はそのクラスの全部の班） ----
+  //   開いている画面も 30 秒ごとに hub_config.js を読み直す。変わったら、次の部屋（またはリセット）から反映
+  // この端末だけの超難問（先生用の teacher_hard.html で設定する）
+  function localHard() { try { var a = JSON.parse(localStorage.getItem('droneHardLocal') || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+  function hardList() { var h = (window.HUB_CONFIG || {}).hard; return (Array.isArray(h) ? h.map(function (x) { return String(x).trim(); }) : []).concat(localHard()); }
+  function isHard(g) {
+    g = String(g || team().group || '');
+    if (!g) return false;
+    var c = (g.match(/^(\d)組/) || [])[1];
+    return hardList().some(function (x) { return x === g || (c && (x === c + '組' || x === c + '組*')); });
+  }
+  (function pollConfig() {
+    var last = JSON.stringify(hardList()) + '|' + JSON.stringify((window.HUB_CONFIG || {}).xmas || {});
+    function check() {
+      var s = document.createElement('script');
+      s.src = 'hub_config.js?v=' + Date.now();
+      s.onload = s.onerror = function () {
+        s.remove();
+        var now = JSON.stringify(hardList()) + '|' + JSON.stringify((window.HUB_CONFIG || {}).xmas || {});
+        if (now !== last) { last = now; try { window.dispatchEvent(new Event('hubconfig')); } catch (e) { /* なし */ } }
+      };
+      (document.head || document.documentElement).appendChild(s);
+    }
+    try { setInterval(check, 30000); } catch (e) { /* なし */ }
+  })();
   window.DroneHub = {
     ITEMS: ITEMS, GEAR: GEAR, TYPE_ICON: TYPE_ICON, kindOf: kindOf, item: item, isCleared: isCleared, clear: clear, isOpen: isOpen,
     part: part, parts: parts, nextPart: nextPart, ORDER: ORDER, pcSvg: pcSvg, pcState: pcState, partCard: partCard, pieceCard: partCard,
     autoQuiz: autoQuiz, team: team, visible: visible, lockedGroup: lockedGroup, setGroup: setGroup,
+    XMAS_GEAR: XMAS_GEAR, XMAS_ORDER: XMAS_ORDER, xmasOn: xmasOn, xmasGot: xmasGot, xmasBox: xmasBox, xmasOpen: xmasOpen, xmasCard: xmasCard, xmasList: xmasList, xmasCan: xmasCan, xmasFrom: xmasFrom, xmasCanGet: xmasCanGet, isHard: isHard, hardList: hardList,
     reset: function () { try { localStorage.removeItem(KEY); } catch (e) { /* なし */ } }
   };
 })();
@@ -5323,11 +5492,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
    Tの端末のクリア（えほん・スキル）、保存した時刻。名前は入らない（表紙で入れ直す）。
    形式 3（バブルソート・選択ソートも入る）で書く。前の形式 1・2 も読める。 */
 window.DroneQR = (function () {
-  var KEYS = ['var', 'var2', 'array', 'array2', 'fn', 'fn2', 'ls', 'ls2', 'bs', 'bs2', 'bb', 'bb2', 'sl', 'sl2'];   // 順番は変えない（あとに足すだけ）
+  var KEYS = ['var', 'var2', 'array', 'array2', 'fn', 'fn2', 'ls', 'ls2', 'bs', 'bs2', 'bb', 'bb2', 'sl', 'sl2', 'bn', 'bn2', 'sv', 'sv2'];   // 順番は変えない（あとに足すだけ）
   var KEYS1 = KEYS.slice(0, 6);                                                         // 形式 1 の項目
   var KEYS2 = KEYS.slice(0, 10);                                                        // 形式 2 の項目
-  var PMAX = { var: 1, var2: 2, array: 1, array2: 2, fn: 1, fn2: 2, ls: 1, ls2: 2, bs: 1, bs2: 2, bb: 1, bb2: 2, sl: 1, sl2: 2 };
-  var HUB_IDS = ['hw', 'prog', 'net', 'pkt', 'cs', 'www', 'crypto', 'var', 'arr', 'func', 'app', 'lin', 'bin', 'cryptoEhon', 'protocolEhon', 'bub', 'sel'];   // 24 こまで（形式 3）。あとに足すだけ
+  var PMAX = { var: 1, var2: 2, array: 1, array2: 2, fn: 1, fn2: 2, ls: 1, ls2: 2, bs: 1, bs2: 2, bb: 1, bb2: 2, sl: 1, sl2: 2, bn: 1, bn2: 2, sv: 1, sv2: 2 };
+  var HUB_IDS = ['hw', 'prog', 'net', 'pkt', 'cs', 'www', 'crypto', 'var', 'arr', 'func', 'app', 'lin', 'bin', 'cryptoEhon', 'protocolEhon', 'bub', 'sel', 'base2', 'sieve'];   // 24 こまで（形式 3）。あとに足すだけ
   var T0 = Date.UTC(2026, 0, 1) / 60000;
   function sig(b, n) {
     var h = 2166136261, salt = 'drone-qr|v1|';
@@ -5341,13 +5510,13 @@ window.DroneQR = (function () {
   function setBit(b, off, n) { b[off + (n >> 3)] |= 1 << (n & 7); }
   function getBit(b, off, n) { return !!(b[off + (n >> 3)] & (1 << (n & 7))); }
   // 形式 3 の並び：[0]形式 [1]クラス・班 [2]自分・ラウンド [3〜]クリア（班員4人×項目） [ ]自分で入れた印 [ ]手入力の印 [3バイト]Tの端末 [3バイト]時刻 [1]予備 [4]しるし
-  function lay3() { var NK = KEYS.length, LB = Math.ceil(NK * 4 / 8); return { NK: NK, LB: LB, c: 3, s: 3 + LB, x: 4 + LB, h: 4 + 2 * LB, t: 7 + 2 * LB, n: 11 + 2 * LB }; }
+  function lay3(nk) { var NK = nk || KEYS.length, LB = Math.ceil(NK * 4 / 8); return { NK: NK, LB: LB, c: 3, s: 3 + LB, x: 4 + LB, h: 4 + 2 * LB, t: 7 + 2 * LB, n: 11 + 2 * LB }; }
   // o：{ g:'4組7班', m:1, r:0, l:{0:{var:1}}, s:[1,3], x:['2:var'], h:['hw','var'], t:時刻(ms) }
   function encode(o) {
     var mm = String(o.g || '').match(/^(\d)組(\d)班$/);
     if (!mm) return '';
     var L = lay3(), NK = L.NK, b = new Uint8Array(L.n + 4);
-    b[0] = 3;
+    b[0] = 5;
     b[1] = (Number(mm[1]) << 4) | Number(mm[2]);
     var m = Number.isInteger(o.m) && o.m >= 0 && o.m <= 3 ? o.m : 7;
     b[2] = m | (Math.min(31, Math.max(0, Number(o.r) || 0)) << 3);
@@ -5363,13 +5532,15 @@ window.DroneQR = (function () {
     b[L.n] = h & 255; b[L.n + 1] = (h >>> 8) & 255; b[L.n + 2] = (h >>> 16) & 255; b[L.n + 3] = (h >>> 24) & 255;
     return 'DQ1.' + b64e(b);
   }
-  // QR の文字 → ドローンアプリの記録コードと同じ形のもの（読めなければ null）。形式 1・2・3 を読める
+  // QR の文字 → ドローンアプリの記録コードと同じ形のもの（読めなければ null）。形式 1〜5 を読める
   function decode(str) {
     var m = String(str || '').match(/DQ1\.([A-Za-z0-9_-]+)/);
     if (!m) return null;
     var b; try { b = b64d(m[1]); } catch (e) { return null; }
     var ver = b[0], L;
-    if (ver === 3) L = lay3();
+    if (ver === 5) L = lay3();
+    else if (ver === 4) L = lay3(16);
+    else if (ver === 3) L = lay3(14);
     else if (ver === 2) L = { NK: 10, c: 3, s: 8, x: 9, h: 14, hb: 2, t: 16, n: 20 };
     else if (ver === 1) L = { NK: 6, c: 3, s: -1, x: 7, h: 10, hb: 2, t: 12, n: 16 };
     else return null;
@@ -5378,7 +5549,7 @@ window.DroneQR = (function () {
     var h = sig(b, n);
     if (b[n] !== (h & 255) || b[n + 1] !== ((h >>> 8) & 255) || b[n + 2] !== ((h >>> 16) & 255) || b[n + 3] !== ((h >>> 24) & 255)) return null;
     var g = (b[1] >> 4) + '組' + (b[1] & 15) + '班', me = b[2] & 7, r = b[2] >> 3;
-    var keys = ver === 3 ? KEYS : ver === 2 ? KEYS2 : KEYS1, NK = keys.length;
+    var keys = ver === 5 ? KEYS : ver === 4 ? KEYS.slice(0, 16) : ver === 3 ? KEYS.slice(0, 14) : ver === 2 ? KEYS2 : KEYS1, NK = keys.length;
     var l = {}, s = [], x = [], hl = [];
     for (var k = 0; k < 4; k++) {
       keys.forEach(function (u, i) {
@@ -5387,8 +5558,8 @@ window.DroneQR = (function () {
       });
       if (L.s >= 0 ? (b[L.s] & (1 << k)) : getBit(b, 3, 24 + k)) s.push(k);
     }
-    var hub = b[L.h] | (b[L.h + 1] << 8) | (ver === 3 ? (b[L.h + 2] << 16) : 0);
-    HUB_IDS.forEach(function (id, i) { if (i < (ver === 3 ? 24 : 16) && (hub & (1 << i))) hl.push(id); });
+    var hub = b[L.h] | (b[L.h + 1] << 8) | (ver >= 3 ? (b[L.h + 2] << 16) : 0);
+    HUB_IDS.forEach(function (id, i) { if (i < (ver >= 3 ? 24 : 16) && (hub & (1 << i))) hl.push(id); });
     var t = (b[L.t] | (b[L.t + 1] << 8) | (b[L.t + 2] << 16)) + T0;
     return { g: g, n: ['', '', '', ''], m: me <= 3 ? me : -1, l: l, r: r, p: 5, s: s, x: x, h: hl, t: t * 60000, qr: 1 };
   }
@@ -5502,6 +5673,7 @@ window.DroneQR = (function () {
     body.compact.roomFull #topMid { display: flex !important; grid-column: 2; }
     body.compact.roomFull #topMid .btn-save, body.compact.roomFull #topMid .btn-load, body.compact.roomFull #topMid .btn-clear { display: none; }
   </style>
+  <style>.memoCode.memoHard { white-space: pre; overflow-x: auto; font-size: clamp(11px, 1.45vw, 14px); }</style>
 </head>
 <body>
   <!-- プログラム（JavaScript）が動かない画面で開いたときだけ見える注意（動けばすぐ消す） -->
@@ -5534,7 +5706,7 @@ window.DroneQR = (function () {
         <span id="coverCardMsg">「📂 続きから」で、ダウンロードフォルダの いちばん新しい「ポイント情報」を選ぶと、ポイント・クリア・組んだプログラムがもどって続きから始められます。<br>はじめての人は、読み込まなくてOK</span></div>
       <button id="coverStart" type="button" onclick="startTeam()">はじめる</button>
       <div style="text-align:center;margin-top:8px"><button id="coverRestart" type="button" onclick="restartStage()" style="font:800 14px system-ui,-apple-system,'Hiragino Sans',sans-serif;padding:6px 16px;border-radius:999px;border:1px solid #64748b;background:transparent;color:#cbd5e1;cursor:pointer">🔁 このステージを最初から始める<small style="display:block;font-weight:600;font-size:11px;color:#94a3b8">ポイントはそのまま</small></button></div>
-      <div id="appVer" style="margin-top:6px;font-size:11px;color:#64748b;text-align:center">版 2026-12-09（v118）</div>
+      <div id="appVer" style="margin-top:6px;font-size:11px;color:#64748b;text-align:center">版 2026-12-09（v120）</div>
       <!-- 記録を消すボタンは隠しておく（先生用：入力欄の外で r e s e t と打つ） -->
     </div>
   </div>
@@ -5899,7 +6071,8 @@ window.DroneQR = (function () {
           { type: 'ra_assign', f: { L: 'i', R: 'i+1' } }, { type: 'ra_assign', f: { L: '3', R: 'tmp' } }];
       }
       // まちがえやすい所の候補（部屋2）
-      const CAND2 = [[1, 'R', ['3', '1']], [3, 'L', ['0', '2']], [0, 'FROM', [1]], [0, 'TO', [3, 1]], [0, 'DIR', ['DOWN']], [2, 'R', ['i-1', 'i']], [2, 'L', ['i+1']]];
+      const CAND2 = [[1, 'R', ['3', '1']], [3, 'L', ['0', '2']], [0, 'FROM', [1]], [0, 'TO', [3, 1]], [0, 'DIR', ['DOWN']], [2, 'R', ['i-1', 'i']], [2, 'L', ['i+1']]]
+        .filter((c) => !window.__HARDP || c[0] === 0 || c[0] === 2);   // 超難問：繰返の範囲・向きと、繰返の中の添字だけ（見つけにくい所）
       for (let tries = 0; tries < 300; tries++) {
         const p = canon.map((b) => ({ type: b.type, f: Object.assign({}, b.f), ok: Object.assign({}, b.f) }));
         const used = new Set();
@@ -7623,6 +7796,7 @@ window.DroneQR = (function () {
       });
       g.userData.props = propellers.map((p) => g.children[droneGroup.children.indexOf(p)]).filter(Boolean);
       g.userData.spin = true;
+      if (window.XMAS && window.xmasHat) xmasHat(g);
       simRoot.add(g);
       return g;
     }
@@ -8254,10 +8428,10 @@ window.DroneQR = (function () {
     // 同じカードを何度読み込んでも、二重には数えない（項目ごとに大きいほうを残す）。
     const POINTS_PER_MISSION = 1;
     // 変数は2段階：部屋1（var）1pt、部屋2（var2）2pt
-    const POINT_MAX = { var: 1, var2: 2, array: 1, array2: 2, fn: 1, fn2: 2, ls: 1, ls2: 2, bs: 1, bs2: 2, bb: 1, bb2: 2, sl: 1, sl2: 2 };
+    const POINT_MAX = { var: 1, var2: 2, array: 1, array2: 2, fn: 1, fn2: 2, ls: 1, ls2: 2, bs: 1, bs2: 2, bb: 1, bb2: 2, sl: 1, sl2: 2, bn: 1, bn2: 2, sv: 1, sv2: 2 };
     const ptMax = (key) => POINT_MAX[key] || POINTS_PER_MISSION;
     const keyUnit = (key) => String(key).replace(/\d+$/, '');
-    const POINT_ITEMS = [['var', '変数①'], ['var2', '変数②'], ['array', '配列①'], ['array2', '配列②'], ['fn', '関数①'], ['fn2', '関数②'], ['ls', '線形探索①'], ['ls2', '線形探索②'], ['bs', '二分探索①'], ['bs2', '二分探索②'], ['bb', 'バブルソート①'], ['bb2', 'バブルソート②'], ['sl', '選択ソート①'], ['sl2', '選択ソート②']];
+    const POINT_ITEMS = [['var', '変数①'], ['var2', '変数②'], ['array', '配列①'], ['array2', '配列②'], ['fn', '関数①'], ['fn2', '関数②'], ['ls', '線形探索①'], ['ls2', '線形探索②'], ['bs', '二分探索①'], ['bs2', '二分探索②'], ['bb', 'バブルソート①'], ['bb2', 'バブルソート②'], ['sl', '選択ソート①'], ['sl2', '選択ソート②'], ['bn', '10進数→2進数①'], ['bn2', '10進数→2進数②'], ['sv', 'ふるい①'], ['sv2', 'ふるい②']];
     function ledgerOf(k) {
       if (!team.ledger) team.ledger = {};
       if (!team.ledger[k]) team.ledger[k] = {};
@@ -9027,7 +9201,17 @@ window.DroneQR = (function () {
     // 部屋1：代入（変数）5個 ／ 部屋2：繰返1個と代入（配列）3個
     // 部屋1の扉（0：手前の扉 ／ 1：奥の扉）
     const r1sub = () => (team.steps && team.steps['array:sub']) === 1 ? 1 : 0;
-    const presetOf = (st) => st === 1 ? team.data.arrStages[0][r1sub() ? 'presetB' : 'presetA'] : team.data.arrStages[1].preset;
+    const presetOf = (st) => st === 1 ? team.data.arrStages[0][r1sub() ? 'presetB' : 'presetA'] : (hardRoom(2) ? hardPreset2() : team.data.arrStages[1].preset);
+    // 超難問の部屋2：まちがいの場所を、見つけにくい所にした用意（はじめて使うときに作って、記録に残す）
+    function hardPreset2() {
+      const S = team.data.arrStages[1];
+      if (!S.presetH) {
+        const prev = RAND; RAND = seededRand(`${team.group}|arrayH|${PROBLEM_SET}|${team.round || 0}`); window.__HARDP = 1;
+        try { S.presetH = makePreset(2, S.init, rotGoal(S.init, -1)); } finally { RAND = prev; window.__HARDP = 0; }
+        try { saveTeam(); } catch (e) { /* なし */ }
+      }
+      return S.presetH;
+    }
     function varInventory() { return presetOf(varStage()).map((b) => ({ key: b.type, type: b.type, fields: b.f, m: b.m })); }
     // 部屋1は、まちがいの所（m）だけ鍵なしで変えられる。変わってよいパラメータの数
     const openCount = (st) => st === 1 ? presetOf(1).reduce((n, b) => n + (b.m ? b.m.length : 0), 0) : 0;
@@ -9171,15 +9355,16 @@ window.DroneQR = (function () {
       const head = `<span class="tHead">${stage ? `🚪 ${roomName(stage)} 脱出成功！` : '🎉 ミッションクリア！'}</span>` +
         (stage ? `<small>⏱ ${fmtMS(escClearTime(stage))}　🔧💡 ${coinsUsed(stage)}回　<span style="color:#facc15">${escStars(stage)}</span></small>` : '');
       const next = stage === 1 ? '<br>つぎは 部屋2（発進ゲート・配列で）へ！' : stage === 2 ? '<br>格納庫から脱出成功！' : '';
-      showToast(first ? `${head}<small>自分（${escapeHtml(memberName(team.me))}）+${ptMax(key)}pt ／ 班 +${ptMax(key)}pt${next}</small>`
+      if (window.XMAS) showToast(head + (stage === 2 ? '<small>🎁 プレゼント箱が出た！</small>' : '<small>つぎは 部屋2へ！</small>'), false, 4500);
+      else showToast(first ? `${head}<small>自分（${escapeHtml(memberName(team.me))}）+${ptMax(key)}pt ／ 班 +${ptMax(key)}pt${next}</small>`
         : (hasMe() ? `${head}<small>ポイントはもうゲットしているよ${next}</small>` : `${head}<small>「班の設定」で自分の機体を選ぶと、ポイントがもらえるよ${next}</small>`), false, stage === 1 ? 4500 : undefined);
       saveTeam();
       if (stage === 1) {
         // 部屋1をクリア：ポイント情報（_1st_）を自動で保存して、「部屋2へ」のボタンを出す
         setTimeout(() => {
           // ポイント情報（_1st_）の保存は、そのあと別の画面に移っていても必ずする
-          if (hasMe()) { clearSave('stage1'); return; }
-          showToast('「班の設定」で自分の機体を選ぶと、ポイント情報を保存できるよ', true, 5000);
+          if (hasMe() && !window.XMAS) { clearSave('stage1'); return; }
+          if (!window.XMAS) showToast('「班の設定」で自分の機体を選ぶと、ポイント情報を保存できるよ', true, 5000);
           if (currentUnit === u && curStep() === 3 && varStage() === 1) setVarStage(2);
         }, 1800);
         return;
@@ -9187,7 +9372,7 @@ window.DroneQR = (function () {
       // 部屋2（またはほかの項目）をクリア：④へ。変数はポイント情報（_2nd_）を自動で保存して、Teams への送り方を出す
       setTimeout(() => {
         if (currentUnit === u && curStep() === 3) setStep(4);
-        if (stage === 2 && hasMe()) clearSave('stage2');
+        if (stage === 2 && hasMe() && !window.XMAS) clearSave('stage2');
       }, 1800);
     }
     // クリアしたときのポイント情報の保存：実行中（もう一度「実行」を押したときなど）なら、終わるのを待ってから保存する
@@ -9734,7 +9919,7 @@ window.DroneQR = (function () {
     function openGate(act, msg) {
       const st = varStage();
       if (act) { gateAct = act; gateZ = null; }
-      if (!gateZ) gateZ = gateQuiz(gateN(st));
+      if (!gateZ) gateZ = hardRoom(st) ? hardGate(gateN(st)) : gateQuiz(gateN(st));
       const z = gateZ, cool = gateCool > Date.now(), p = gateAct.kind === 'param' ? keyPending : null, b = p && workspace.getBlockById(p.id);
       const head = gateAct.kind === 'hint' ? `<div class="escTitle">💡 ヒントの謎</div><div class="escSub dim">${gateAct.note || 'この問題に正解すると、プログラムにまちがいがあれば、いちばん上にあるまちがいのブロックが赤く光る（まちがいがなければ、そう教えてくれる）。'}</div>`
         : '<div class="escTitle">🔧 パラメータを変える謎</div>' + (b ? `<div class="escSub dim">正解すると「<b>${escapeHtml(optLabel(b, p.name, p.from))}</b>」を「<b>${escapeHtml(optLabel(b, p.name, p.to))}</b>」に変えられる。</div>` : '');
@@ -9935,6 +10120,7 @@ window.DroneQR = (function () {
           '<div class="storyActions">' + (cleared ? '' : '<button onclick="setStep(3)">← ③ 問題にもどる</button>') +
           (u === 'array' && cleared && !myCleared('array2') ? '<button class="go" onclick="team.steps[\'array:stage\']=2; setStep(3)">部屋2へ進む →</button>' : '') +
           (UNIT_ORDER.indexOf(u) === UNIT_ORDER.length - 1 ? nextFileHtml(u) : '<button class="go" onclick="nextUnit()">次の項目へ →</button>') + '</div></div>';
+        if (window.XMAS && u === 'array') layer.innerHTML = xmasStep4Html();
       }
     }
     function varStageTabs() {
@@ -10141,6 +10327,100 @@ window.DroneQR = (function () {
     }
     // 「順次・繰返・分岐」のプログラム（表示する数が t になる）
     //   むずかしくしすぎない：繰返の中は「x = x + 数」だけ（i は使わない）、分岐は「if x > 数:」だけ（else なし）
+    // ==================== 超難問（先生が hub_config.js の hard で班を指定する） ====================
+    //   問題の形・ブロックの数・機体の数は同じ。手がかりの計算・謎のミニ問題・プログラムのまちがいを難しくする
+    //   部屋に入ったときに決める（とちゅうで指定が変わっても、今の部屋はそのまま。次の部屋・リセットから）
+    function hardNow() { try { return !!(window.DroneHub && DroneHub.isHard && DroneHub.isHard(team.group)); } catch (e) { return false; } }
+    function hardRoom(st) {
+      const s = team.steps || (team.steps = {}), k = UNIT_ORDER[0] + ':hard' + st;
+      if (s[k] === undefined) {
+        const h = hardNow();
+        try { if (typeof varStage === 'function' && varStage() !== st) return h; } catch (e) { /* なし */ }
+        s[k] = h ? 1 : 0;
+        try { saveTeam(); } catch (e) { /* なし */ }
+      }
+      return s[k] === 1;
+    }
+    // 超難問の手がかり：たどるプログラム（入れ子の繰返・繰返の中の分岐・2つの変数）
+    function genTraceProgHard(t, r) {
+      const ri = (a, b) => a + Math.floor(r() * (b - a + 1));
+      const fake = r() < 0.25;
+      const k0 = ri(0, 2);
+      for (let tries = 0; tries < 12000; tries++) {
+        const kind = tries < 9000 ? k0 : tries % 3;   // 3つの形のどれかを、班ごとに
+        let L, x, neg = false;
+        if (kind === 0) {
+          const a = ri(0, 30), n = ri(2, 3), m = ri(2, 3), s = ri(1, 4), e = ri(1, 9);
+          x = a; for (let i = 0; i < n; i++) { for (let j = 0; j < m; j++) x += s; x -= e; if (x < 0) neg = true; }
+          L = [`x = ${a}`, `for i in range(0, ${n}):`, `    for j in range(0, ${m}):`, `        x = x + ${s}`, `    x = x - ${e}`];
+        } else if (kind === 1) {
+          const a = ri(0, 20), n = ri(3, 5), c = ri(2, 14), e = ri(1, 7);
+          x = a; for (let i = 0; i < n; i++) { x += i; if (x > c) x -= e; if (x < 0) neg = true; }
+          L = [`x = ${a}`, `for i in range(0, ${n}):`, `    x = x + i`, `    if x > ${c}:`, `        x = x - ${e}`];
+        } else {
+          const a = ri(1, 6), b = ri(0, 9), n = ri(2, 4), e = ri(1, 40);
+          let y = b; x = a; for (let i = 0; i < n; i++) { y = y + x; x = x + 1; }
+          x = y - e;
+          L = [`x = ${a}`, `y = ${b}`, `for i in range(0, ${n}):`, `    y = y + x`, `    x = x + 1`, `x = y - ${e}`];
+        }
+        if (neg || x < 0) continue;
+        if (fake) { if (x === t) continue; return L.concat([`print("${t}")  # ( )内を表示する`]).join('\n'); }
+        if (x !== t) continue;
+        return L.concat(['print(x)  # ( )内を表示する']).join('\n');
+      }
+      return genTraceProg(t, r);
+    }
+    // 超難問の手がかり：16進数3けたの、3つの数のひき算（A〜F がどれにも出て、くり下がりがある）
+    function hardHex(v, r) {
+      const H3 = (n) => n.toString(16).toUpperCase().padStart(3, '0');
+      const af = (n) => /[A-F]/.test(H3(n));
+      for (let t = 0; t < 4000; t++) {
+        const b = 0x100 + Math.floor(r() * 0x700), c = 0x0A0 + Math.floor(r() * 0x500), a = v + b + c;
+        if (a > 0xFFF || !af(a) || !af(b) || !af(c)) continue;
+        if ((a & 15) >= (b & 15) || ((a >> 4) & 15) === ((b >> 4) & 15)) continue;
+        return [H3(a), H3(b), H3(c)];
+      }
+      return null;
+    }
+    // 超難問の謎（ミニ問題）：条件つきの合計・いちばん大きい箱・コピーの向き・入れ子の繰返の回数
+    function hardGate(i) {
+      let h = 2166136261; const seed = `${team.group}|hardgate|${team.round || 0}|${UNIT_ORDER[0]}|${i}`;
+      for (let c = 0; c < seed.length; c++) { h ^= seed.charCodeAt(c); h = Math.imul(h, 16777619) >>> 0; }
+      const rnd = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+      const ri = (n) => Math.floor(rnd() * n);
+      const shuf = (a) => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = ri(k + 1); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+      const box = shuf([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4), labs = [0, 1, 2, 3].map((k) => `box[${k}]`), S = (a) => '[' + a.join(', ') + ']';
+      const choices = (ans, pool) => {
+        const c = [ans];
+        pool.forEach((x) => { if (c.length < 4 && !c.some((y) => String(y) === String(x))) c.push(x); });
+        for (let d = 1; c.length < 4 && typeof ans === 'number'; d++) [ans + d, ans - d].forEach((x) => { if (c.length < 4 && x >= 0 && !c.includes(x)) c.push(x); });
+        return shuf(c);
+      };
+      const kind = i % 4;
+      if (kind === 0) {
+        const s = box.filter((x, k) => k > 0 && x > box[0]).reduce((a, b) => a + b, 0);
+        const all = box.slice(1).reduce((a, b) => a + b, 0), lo = box.filter((x, k) => k > 0 && x < box[0]).reduce((a, b) => a + b, 0);
+        return { box, labs, kind, q: 's ← 0。繰返 i を 1 から 3 まで：もし <b>box[i] &gt; box[0]</b> なら s ← s + box[i]。<br>最後の s は？', ans: s, ch: choices(s, [all, lo, s + box[0]]),
+          why: `box[0] ＝ ${box[0]} より大きい箱だけを足す → ${box.filter((x, k) => k > 0 && x > box[0]).join(' ＋ ') || '（なし）'} ＝ ${s}` };
+      }
+      if (kind === 1) {
+        let m = 0; for (let k = 1; k < 4; k++) if (box[k] > box[m]) m = k;
+        let mn = 0; for (let k = 1; k < 4; k++) if (box[k] < box[mn]) mn = k;
+        return { box, labs, kind, q: 'm ← 0。繰返 i を 1 から 3 まで：もし <b>box[i] &gt; box[m]</b> なら m ← i。<br>最後の m は？', ans: m, ch: choices(m, [mn, 3, box[m] > 3 ? 0 : box[m]]).map(Number),
+          why: `m は「いちばん大きい数が入っている箱の番号」になる。いちばん大きいのは ${box[m]} で、box[${m}] → m ＝ ${m}` };
+      }
+      if (kind === 2) {
+        const up = box.slice(); for (let k = 0; k <= 2; k++) up[k + 1] = up[k];
+        const ok = box.slice(); for (let k = 2; k >= 0; k--) ok[k + 1] = ok[k];
+        const left = box.slice(); for (let k = 0; k <= 2; k++) left[k] = left[k + 1];
+        return { box, labs, kind, q: '繰返 i を 0 から 2 まで（1ずつ増やす）で、<b>box[i + 1] ← box[i]</b> を実行すると、box は？', ans: S(up), ch: choices(S(up), [S(ok), S(left), S(box)]),
+          why: `i ＝ 0 で box[1] に ${box[0]}、i ＝ 1 で box[2] にも ${box[0]}、i ＝ 2 で box[3] にも ${box[0]}。前から写すと、同じ数が広がってしまう` };
+      }
+      const a = 1 + ri(3);
+      let x = 0; for (let p = 0; p <= a; p++) for (let q = p; q <= 3; q++) x++;
+      return { kind, q: `x ← 0。繰返 i を 0 から ${a} まで、その中で 繰返 j を <b>i</b> から 3 まで：x ← x ＋ 1。<br>最後の x は？`, ans: x, ch: choices(x, [(a + 1) * 4, (a + 1) * 3, x + 1]),
+        why: `i ごとに、j は i〜3 の ${Array.from({ length: a + 1 }, (_, p) => 4 - p).join('・')} 回 → 合わせて ${x}` };
+    }
     function genTraceProg(t, r) {
       const ri = (a, b) => a + Math.floor(r() * (b - a + 1));
       // フェイク：計算はするが、最後に print("数") と文字をそのまま表示する（計算の答えは暗号と関係ない）
@@ -10171,7 +10451,7 @@ window.DroneQR = (function () {
     // 部屋ごとの手がかりの中身（班・ラウンドごとに決まる → どのPCでも同じ）
     const escCache = {};
     function escData(st) {
-      const key = `${team.group}|${team.round || 0}|${st}`;
+      const key = `${team.group}|${team.round || 0}|${st}` + (hardRoom(st) ? '|H' : '');
       if (escCache[key]) return escCache[key];
       const r = seededRand(`${team.group}|esc2|${st}|${team.round || 0}|${PROBLEM_SET}`);
       const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -10181,7 +10461,8 @@ window.DroneQR = (function () {
       do { order = shuf([0, 1, 2, 3]); } while (goal[order[3]] > 127);   // order[種類]：その手がかりが表す機体（パリティは7ビットに入る数）
       const v = order.map((k) => goal[k]);
       const lamps = v[0].toString(2).padStart(st === 1 ? 6 : 8, '0');
-      const prog = genTraceProg(v[1], r);
+      const HARD = hardRoom(st);
+      const prog = HARD ? genTraceProgHard(v[1], r) : genTraceProg(v[1], r);
       // 16進数：教科書の書き方（右下に (16)）。小さい数（16未満）は、A〜F を使う16進数どうしのひき算にする
       const H = (n) => n.toString(16).toUpperCase().padStart(2, '0');
       const hasAF = (n) => /[A-F]/.test(H(n));
@@ -10193,6 +10474,7 @@ window.DroneQR = (function () {
           if (hasAF(a) && hasAF(a - v[2]) && H(a)[0] !== H(a - v[2])[0]) { hex = [H(a), H(a - v[2])]; break; }
         }
       }
+      if (HARD) { const hh = hardHex(v[2], r); if (hh) hex = hh; }
       const safe = 100 + Math.floor(r() * 156);
       const data7 = v[3].toString(2).padStart(7, '0');
       const good = data7 + ((data7.split('1').length - 1) % 2 ? '1' : '0');
@@ -10225,7 +10507,7 @@ window.DroneQR = (function () {
       }
       const objetX = [0, 1, 2, 3].map((k) => X4[k] + 1);   // 置物（色のポール）は、その色の機体の右どなり      // 金庫は、色の順に「最初の数」を並べる（高さは使わない）
       const code2 = safeMode === 'color' ? code : pick.map((k) => stg.init[k]).join('');
-      return (escCache[key] = { order, goal, lamps, prog, hex, code: code2, lift, pick, rows, safeMode, heightAt, facing, btnKind, heightSrc, objetX });
+      return (escCache[key] = { hard: HARD, order, goal, lamps, prog, hex, code: code2, lift, pick, rows, safeMode, heightAt, facing, btnKind, heightSrc, objetX });
     }
     // 班ごとに、部屋1・部屋2で使うしかけ（drone＝機体の高さ／objet＝ポールの高さ／dir＝機体の向き）を、ちがうものに決める
     function escRoomSource(st) {
@@ -10693,6 +10975,7 @@ window.DroneQR = (function () {
         x.receiveShadow = true;
         if (!big) x.castShadow = true;
       });
+      if (window.XMAS && st && window.xmasDecor) xmasDecor();
       updateDoorLamps();
       try { renderInv(); } catch (e) { /* 準備中 */ }
     }
@@ -10709,7 +10992,7 @@ window.DroneQR = (function () {
       });
     }
     // 毎フレーム：マウスをのせた物を少し大きくする（目印は出さない）
-    function escFrame() { /* 調べられる物も、マウスをのせても大きくしない（どれに手がかりがあるか、見た目ではわからないように） */ }
+    function escFrame() { if (window.XMAS && window.xmasFrame) xmasFrame(); /* 調べられる物も、マウスをのせても大きくしない（どれに手がかりがあるか、見た目ではわからないように） */ }
 
     // ---- 手がかりをクリック ----
     const escRay = new THREE.Raycaster(), escPt = new THREE.Vector2();
@@ -10810,7 +11093,7 @@ window.DroneQR = (function () {
           '<div class="memoNote">ランプが横に並んでいる。光っているものと、消えているものがある。</div>';
       } else if (mi === 1) {
         const code = d.prog.split('\n').map((l) => { const p = l.indexOf('  #'); return p < 0 ? escapeHtml(l) : escapeHtml(l.slice(0, p)) + `  <span class="pyCm">${escapeHtml(l.slice(p + 2))}</span>`; }).join('\n');
-        body = `<pre class="memoCode">${code}</pre><div class="memoNote">このプログラムが表示する数。</div>`;
+        body = `<pre class="memoCode${d.hard ? ' memoHard' : ''}">${code}</pre><div class="memoNote">このプログラムが表示する数。</div>`;
       } else if (mi === 2) {
         const h16 = (x) => x;
         body = `<div class="memoBig hexExpr">${d.hex.map(h16).join(' − ')} ＝ <span class="hexBox"></span></div>`;
@@ -11764,7 +12047,7 @@ window.DroneQR = (function () {
           ? `<span>⏱ ${fmtMS(ct)}${ESC.timer ? (ct <= ESC.limit[st] ? '<small>（時間内）</small>' : '<small>（タイムオーバー）</small>') : ''}</span><span>🔧 変更・💡 ヒント ${coinsUsed(st)}回</span><span class="erStars">${escStars(st)}</span>`
           : '<span class="dim">まだ脱出していない</span>') + '</div>';
       };
-      return `<div class="escSummary"><div class="esHead">${both ? '🎉 格納庫から脱出成功！' : '🔐 脱出の記録'}</div>${both && window.DroneHub ? (DroneHub.clear('arr'), DroneHub.pieceCard('arr')) : ''}${row(1)}${row(2)}` +
+      return `<div class="escSummary"><div class="esHead">${both ? '🎉 格納庫から脱出成功！' : '🔐 脱出の記録'}</div>${both && window.DroneHub ? (window.XMAS ? xmasPresentHtml() : (DroneHub.clear('arr'), DroneHub.pieceCard('arr') + (window.xmasInvite ? xmasInvite() : ''))) : ''}${row(1)}${row(2)}` +
         `<div class="esNote">脱出ランク：脱出 ★ ＋ 制限時間内 ★ ＋ 変更とヒント ${ARR_NEED}回以下 ★</div></div>`;
     }
     // ポイント情報の画像に入れる1行
@@ -11786,6 +12069,7 @@ window.DroneQR = (function () {
       location.href = encodeURIComponent(NEXT_FILE) + (qs ? '?' + qs : '');
     }
     function nextFileHtml(u) {
+      if (window.XMAS) return '';
       if (u !== 'array' || !myCleared('array2') || !NEXT_FILE) return '';
       return (/^https?:$/.test(location.protocol) ? '' : `<span class="nextNote">${NEXT_NAME}のファイル（${escapeHtml(NEXT_FILE)}）を、このファイルと同じフォルダに入れておこう</span>`) + `<button class="go" onclick="goNextFile()">🚀 整備室へ（関数ステージ）→</button>`;
     }
@@ -12045,7 +12329,7 @@ window.DroneQR = (function () {
     function wipeDroneRecords() {   // 班を入れかえるとき：この端末のドローンのステージの記録を全部消す（えほんのクリアは残す）
       try {
         localStorage.removeItem('droneLessonTeam_set5'); localStorage.removeItem('droneLessonGroups_set5'); localStorage.removeItem('droneMagic_v1');
-        var ST = ['var', 'arr', 'func', 'app', 'lin', 'bin', 'bub', 'sel'], hr = JSON.parse(localStorage.getItem('droneHub_v1') || 'null');
+        var ST = ['var', 'arr', 'func', 'app', 'lin', 'bin', 'bub', 'sel', 'base2', 'sieve'], hr = JSON.parse(localStorage.getItem('droneHub_v1') || 'null');
         if (hr && typeof hr === 'object') {
           ST.forEach(function (id) { if (hr.cleared) delete hr.cleared[id]; });
           if (Array.isArray(hr.order)) hr.order = hr.order.filter(function (id) { return ST.indexOf(id) < 0; });
@@ -12564,6 +12848,15 @@ window.DroneQR = (function () {
     setTimeout(sync, 300);
   })();
 </script>
-</body>
+<script>
+      // 🎄 クリスマス版（期間限定）への案内：解禁の条件（そのステージ、配列のクリスマス版は関数ステージ）をクリアしたら出る
+      window.xmasInvite = function () {
+        try { if (!window.DroneHub || !DroneHub.xmasOn()) return ''; } catch (e) { return ''; }
+        return [['func', 'drone_array_xmas.html', '配列ステージ'], ['func', 'drone_function_xmas.html', '関数ステージ'], ['lin', 'drone_search_xmas.html', '応用ステージ（線形探索）'], ['bin', 'drone_binary_xmas.html', '応用ステージ（二分探索）'], ['bub', 'drone_bubble_xmas.html', '応用ステージ（バブルソート）'], ['sel', 'drone_select_xmas.html', '応用ステージ（選択ソート）']].filter(function (a) { return DroneHub.isCleared(a[0]); }).map(function (a) {
+          return '<a href="' + a[1] + '" style="display:block;margin:10px auto;max-width:560px;background:#14532d;border:3px solid #facc15;border-radius:14px;padding:12px 16px;color:#fef3c7;font:800 16px/1.6 system-ui,sans-serif;text-align:center;text-decoration:none">🎄 ' + a[2] + ' クリスマス版に挑戦できる！<br><span style="font-size:13px;color:#bbf7d0">脱出すると、期間限定の ぶひん が入った プレゼント箱</span></a>';
+        }).join('');
+      };
+    </script>
+    </body>
 
 </html>

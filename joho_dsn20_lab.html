@@ -1,0 +1,1310 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Zen+Maru+Gothic:wght@500;700;900&family=JetBrains+Mono:wght@400;600&family=Noto+Serif+JP:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDGothic:wght@400;700&display=swap">
+<style>:root{padding-top:0;padding-bottom:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head><body>
+<title>情報デザインの工夫ラボ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#F3F6FB; --surface:#FFFFFF; --ink:#141C33; --muted:#56617D; --line:#D6DDEB; --line2:#AEB9D1;
+  --dz:#D4841F; --ab:#1D6FC9; --vz:#0B8A87; --st:#5644D6; --lt:#D9442E; --ok:#0B8A87; --ng:#D9442E; --amber:#D4841F; --ai:#5644D6;
+  --shadow:0 1px 2px rgba(20,28,51,.06),0 8px 24px rgba(20,28,51,.06);
+  --disp:"Zen Maru Gothic","Noto Sans JP",system-ui,sans-serif;
+  --body:"Noto Sans JP",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0D1324; --surface:#151D33; --ink:#E9EDF7; --muted:#9AA5C0; --line:#28324E; --line2:#46527A;
+    --dz:#F0A542; --ab:#5FA8FF; --vz:#31C7C2; --st:#9A8DFF; --lt:#FF7B63; --ok:#31C7C2; --ng:#FF7B63; --amber:#F0A542; --ai:#9A8DFF;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0D1324; --surface:#151D33; --ink:#E9EDF7; --muted:#9AA5C0; --line:#28324E; --line2:#46527A;
+  --dz:#F0A542; --ab:#5FA8FF; --vz:#31C7C2; --st:#9A8DFF; --lt:#FF7B63; --ok:#31C7C2; --ng:#FF7B63; --amber:#F0A542; --ai:#9A8DFF;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:400 16px/1.8 var(--body);-webkit-text-size-adjust:100%;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;margin:0;line-height:1.35}
+p{margin:0 0 1em;max-width:42em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ai);outline-offset:2px;border-radius:4px}
+
+/* nav */
+.pnav{position:fixed;left:0;right:0;top:0;padding-top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:2px solid var(--line);
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.pnav .wrap{display:flex;gap:6px;align-items:center;padding-block:8px}
+.pnav a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-weight:900;font-size:.92rem;padding:6px 8px;border-radius:9px;white-space:nowrap;font-family:var(--disp);border:1.5px solid var(--line2)}
+.pnav a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+.pnav a[aria-current="page"]{background:var(--accent,var(--ink));color:#fff;border-color:var(--accent,var(--ink))}
+@media(max-width:600px){.pnav{padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}.pnav .wrap{gap:4px}.pnav a{font-size:.68rem;padding:6px 2px;border-width:1px}}
+.dz{--accent:var(--dz)} .ab{--accent:var(--ab)} .vz{--accent:var(--vz)} .st{--accent:var(--st)} .lt{--accent:var(--lt)}
+.pages{height:100vh;height:100dvh}
+.pg{height:100vh;height:100dvh;padding:84px max(16px,calc((100% - 1080px)/2)) 10px;overflow-y:auto;display:none;flex-direction:column;position:relative}
+.pg.on{display:flex}
+.pg>.cols{margin-block:0 auto;width:100%}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 36px;align-items:start}
+@media(min-width:1000px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.cols.wide-col{display:block;max-width:1080px;margin-inline:auto}
+@media(max-width:999px),(max-height:640px){
+  body{overflow:auto}
+  .pages{height:auto;overflow:visible}
+  .pg{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;padding-block:88px 32px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+}
+@media(min-width:1000px){.pg{padding-inline:max(16px,calc((100% - 1080px)/2 + env(safe-area-inset-left,0px))) max(16px,calc((100% - 1080px)/2 + env(safe-area-inset-right,0px)))}}
+
+/* 大見出し */
+.bighd{display:flex;align-items:center;gap:14px;margin-top:10px}
+.bsvg svg{display:block;width:72px;height:auto}
+.bw{font-family:var(--disp);font-weight:900;font-size:clamp(30px,4vw,44px);line-height:1.1;color:var(--accent);letter-spacing:.02em}
+.oneline{margin:6px 0 0;font-size:14.5px;line-height:1.6;color:var(--muted);max-width:none}
+.sec-h h2{font-size:clamp(20px,2.4vw,26px);font-weight:900;margin-top:12px}
+.sec-h .lead{margin-top:10px;font-size:15px;line-height:1.75}
+.term{background:#FFE066;color:#28251A;border-radius:4px;padding:1px 5px;font-weight:600}
+h3.sub{font-size:18px;margin:0 0 4px}
+.callout{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:14px;box-shadow:var(--shadow)}
+.callout p{margin:0;font-size:14.5px;line-height:1.7}
+.callout p+p{margin-top:.5em}
+
+/* figure/panel */
+figure{margin:0;padding:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);position:relative}
+.panel+.panel{margin-top:14px}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.7}
+.scroll{overflow-x:auto}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
+.btn{background:var(--accent);color:#fff;border:1.5px solid var(--accent);border-radius:999px;padding:6px 18px;font-weight:700;font-size:14px;min-height:40px}
+.btn.ghost{background:var(--surface);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+:root[data-theme="dark"] .btn:not(.ghost){color:#0D1324}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn:not(.ghost){color:#0D1324}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:var(--surface);border:1.5px solid var(--line2);border-radius:999px;padding:4px 14px;font-size:14px;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0D1324}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0D1324}}
+table.dt{border-collapse:collapse;font-size:13.5px;width:100%;line-height:1.5}
+table.dt th,table.dt td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:center}
+table.dt th{font-family:var(--disp);border-bottom:1.5px solid var(--line2)}
+table.dt td:first-child{text-align:left;font-weight:700}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-top:14px}
+summary{cursor:pointer;font-weight:700;font-size:15px;line-height:1.6}
+details p{margin:8px 0 2px;font-size:14.5px;line-height:1.75}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.tip{border-top:3px solid var(--accent);padding-top:6px;font-size:13.5px;line-height:1.6}
+.tip b{font-family:var(--disp);display:block;font-size:16px}
+
+/* 構成：たとえ */
+.amap{display:grid;gap:6px;margin-top:8px}
+.arow{display:grid;grid-template-columns:8.2em 1.2em minmax(0,1fr);align-items:center;gap:6px;font-size:14px;line-height:1.5}
+.arow .k{border-radius:8px;padding:3px 8px;font-weight:700;font-family:var(--disp);text-align:center;font-size:13.5px}
+.arow .k.h{background:color-mix(in srgb,var(--amber) 16%,var(--surface));border:1.5px solid var(--amber)}
+.arow .k.s{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1.5px solid var(--accent)}
+.arow .k small{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.2}
+.arow .eq{text-align:center;color:var(--muted);font-weight:700}
+.arow .v b{font-family:var(--disp);font-size:16px}
+.arow .v span{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+
+/* 仕分け */
+.sorter{display:grid;gap:10px}
+.sorter .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chip{cursor:pointer;font-size:14px;padding:3px 13px;border-radius:999px;border:1.5px solid var(--line2);background:var(--surface);font:inherit;color:inherit}
+.chip.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.chip.done{opacity:.4;text-decoration:line-through;cursor:default}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bin{border:2px dashed var(--line2);border-radius:12px;padding:6px 10px;min-height:70px;display:grid;align-content:start;gap:4px;background:transparent;text-align:left}
+.bin.ready{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.bin .bt{font-family:var(--disp);font-weight:900;font-size:14px;color:var(--accent)}
+.bin .bl{display:flex;flex-wrap:wrap;gap:4px}
+.bin .bl span{font-size:12.5px;background:color-mix(in srgb,var(--ok) 12%,var(--surface));border:1px solid var(--ok);border-radius:999px;padding:0 8px}
+.feedback{min-height:1.7em;font-weight:700;font-size:14px;line-height:1.6}
+.feedback.ok{color:var(--ok)} .feedback.ng{color:var(--ng)}
+.sorter .row{display:flex;justify-content:flex-end}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* 図版 */
+.dg svg{width:100%;height:auto;display:block;min-width:300px}
+.dg text{font-family:var(--body);fill:var(--ink)}
+.dg text,svg text{stroke:none}
+svg .bx{fill:var(--surface);stroke:var(--line2);stroke-width:1.5;transition:fill .25s,stroke .25s}
+svg .bx.on{stroke:var(--accent);stroke-width:2.5}
+svg .bx.off{opacity:.45}
+svg .line{stroke:var(--line2);fill:none}
+svg .acc{stroke:var(--accent);fill:none}
+svg .accf{fill:var(--accent)}
+svg .bad{stroke:var(--ng)} svg .badf{fill:var(--ng)}
+svg .good{stroke:var(--ok)} svg .goodf{fill:var(--ok)}
+svg .muted{fill:var(--muted)}
+
+/* パネル内ボタン行 */
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.panel-msg{margin-top:10px;font-size:13.5px;line-height:1.7;color:var(--muted);min-height:1.7em}
+.panel-msg b{color:var(--ink)}
+
+/* まとめ：用語カード */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}
+.card3{perspective:800px;height:92px}
+.card3 .in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3.flip .in{transform:rotateY(180deg)}
+.card3 .fc,.card3 .bc2{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:12.5px;background:var(--surface);box-shadow:var(--shadow)}
+.card3 .fc{font-family:var(--disp);font-weight:700;font-size:13.5px}
+.card3 .bc2{transform:rotateY(180deg);color:var(--muted);font-size:11.5px;line-height:1.5}
+
+/* 複数ページの項目：次へボタン */
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding-top:10px}
+.pager .pdots{display:flex;gap:6px}
+.pager .pdots i{width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.pager .pdots i.on{background:var(--accent)}
+.pager .pnum{font-family:var(--disp);font-weight:900;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* クイズ */
+.qz{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.qz{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px 10px;margin:0;min-width:0}
+.q .qq{font-weight:700;margin:0;font-size:14px;line-height:1.6;max-width:none}
+.qcat{font-weight:700;font-size:12.5px;white-space:nowrap}
+.maru{width:1.7em;height:auto;vertical-align:-.4em;margin-right:3px}
+.q .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.q .opts button{text-align:left;background:var(--bg);border:1.5px solid var(--line2);border-radius:10px;padding:3px 12px;font-size:14px;line-height:1.5;min-height:34px}
+.q .opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.q .opts button.bad{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 14%,var(--surface))}
+.q .opts button:disabled{cursor:default}
+.q .exp{font-size:13px;margin:6px 0 0;color:var(--muted);max-width:none;line-height:1.6}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#score{font-family:var(--disp);font-weight:900;font-size:18px}
+
+/* クリック時の枠線・選択を抑える */
+html,body,.pages,.pg,.cols{caret-color:transparent}
+.pages:focus,.pg:focus,section:focus,figure:focus,svg:focus{outline:none!important}
+.pages,.pg,svg{-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none}
+button,summary{cursor:pointer}
+button{-webkit-tap-highlight-color:transparent}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* 見出しアイコンのアニメーション */
+.m-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ===== この単元用の追加部品 ===== */
+.note{font-size:12.5px;color:var(--muted);margin:0 0 8px;line-height:1.6;max-width:none}
+.src{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.6;max-width:none}
+svg .pop{animation:pop .45s both;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.sorter .chip{border-radius:16px;text-align:left}
+.bins.b3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bins.b3 .bt{font-size:12.5px;line-height:1.4}
+.seg+.seg{margin-top:6px}
+.on-acc{color:#fff}
+:root[data-theme="dark"] .on-acc{color:#0D1324}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .on-acc{color:#0D1324}}
+
+/* 選択問題(1問ずつ) */
+.scn{font-weight:700;font-size:15px;min-height:3.2em;margin:4px 0 10px;line-height:1.6;max-width:none}
+.scn .sn{display:inline-block;font-family:var(--disp);color:var(--accent);margin-right:6px}
+.opt4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt4 button{text-align:left;background:var(--bg);border:1.5px solid var(--line2);border-radius:10px;padding:6px 12px;font-size:14px;min-height:44px;line-height:1.4;display:flex;align-items:center;gap:8px}
+.opt4 button svg{width:30px;height:24px;flex:none}
+.opt4 button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.opt4 button.bad{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 14%,var(--surface))}
+.opt4 button:disabled{cursor:default}
+.pict{display:flex;justify-content:center;margin:2px 0 10px}
+.pict svg{width:120px;height:120px}
+
+/* 抽象化 */
+.abwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:520px){.abwrap{grid-template-columns:minmax(0,1fr)}}
+.abwrap svg{width:100%;max-width:240px;height:auto;display:block;margin:0 auto}
+.tg{display:grid;gap:6px}
+.tg button{display:flex;align-items:center;gap:8px;text-align:left;background:var(--surface);border:1.5px solid var(--line2);border-radius:10px;padding:5px 10px;font-size:14px;min-height:40px}
+.tg button::before{content:"";width:16px;height:16px;border-radius:4px;border:2px solid var(--line2);flex:none}
+.tg button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.tg button[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--surface)}
+
+/* 可視化 */
+.vbox{min-height:210px}
+.vtext{font-size:14.5px;line-height:1.9;margin:0;max-width:none}
+.vtbl{border-collapse:collapse;width:100%;font-size:14px;text-align:center}
+.vtbl th,.vtbl td{border:1px solid var(--line2);padding:6px 4px}
+.vtbl th{background:color-mix(in srgb,var(--accent) 12%,var(--surface));font-family:var(--disp)}
+
+/* 構造化：レポート */
+.doc{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px;font-size:13px;line-height:1.75;min-height:250px;position:relative}
+.doc .lb{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:2px;background:var(--accent);color:#fff;font-family:var(--body)}
+:root[data-theme="dark"] .doc .lb{color:#0D1324}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .doc .lb{color:#0D1324}}
+.doc h4{margin:0;font-family:var(--disp);font-size:18px;line-height:1.4}
+.doc h5{margin:8px 0 2px;font-family:var(--disp);font-size:14.5px;border-left:4px solid var(--accent);padding-left:6px}
+.doc .row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:start}
+.doc p{margin:0;max-width:none}
+.doc ul{margin:4px 0 0;padding-left:1.3em}
+.doc .ph{background:color-mix(in srgb,var(--muted) 18%,var(--surface));border-radius:6px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.doc .cap{font-size:11.5px;color:var(--muted);text-align:center;margin-top:2px}
+.doc.flat{font-size:12px;line-height:1.6;color:var(--ink)}
+.crumb{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin-top:6px;min-height:2em}
+
+/* LATCH */
+.latch{min-height:270px;margin-top:10px}
+.lgrp{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px;align-items:center;margin-bottom:6px}
+.lgrp .gk{font-family:var(--disp);font-weight:900;font-size:13px;color:var(--accent);text-align:center;border-right:3px solid var(--accent);padding-right:6px;line-height:1.3}
+.lgrp .gv{display:flex;flex-wrap:wrap;gap:6px}
+.shop{display:inline-flex;flex-direction:column;border:1.5px solid var(--line2);border-radius:10px;padding:3px 10px;background:var(--surface);font-size:13px;line-height:1.35;min-width:7.5em}
+.shop small{color:var(--muted);font-size:11px}
+.floor{border:1.5px solid var(--line2);border-radius:8px;padding:6px;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.rank .shop{flex-direction:row;align-items:center;gap:10px;width:100%}
+.rank .no{font-family:var(--disp);font-weight:900;font-size:16px;color:var(--accent);width:2.4em}
+.rank .bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.rank .bar i{display:block;height:100%;background:var(--accent)}
+.colm{border-left:4px solid var(--accent)}
+</style>
+
+<style>
+.bn{--accent:var(--bn)} .ft{--accent:var(--ft)} .mf{--accent:var(--mf)} .gr{--accent:var(--gr)}
+:root{--bn:#1D6FC9;--ft:#D9442E;--mf:#5644D6;--gr:#0B8A87}
+:root[data-theme="dark"]{--bn:#5FA8FF;--ft:#FF7B63;--mf:#9A8DFF;--gr:#31C7C2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bn:#5FA8FF;--ft:#FF7B63;--mf:#9A8DFF;--gr:#31C7C2}}
+/* 文字は意味の区切りで改行する */
+h2,h3,p,li,summary,figcaption,.lead,.note,.panel-msg,.exp,.qq,.tip,.oneline,.scn,.bc2,.fc,.chip,.bin .bt,td,th{word-break:keep-all;overflow-wrap:anywhere}
+.serif{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+.sans{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+.term{white-space:nowrap}
+.udp{font-family:"BIZ UDPGothic",sans-serif}
+.udm{font-family:"BIZ UDGothic",monospace}
+/* レポート */
+.rep{border:1px solid var(--line);border-radius:10px;background:#fff;color:#1a1a1a;padding:14px 16px;font-size:13px;line-height:1.8;min-height:300px}
+:root[data-theme="dark"] .rep{background:#f8fafc}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rep{background:#f8fafc}}
+.rep p{margin:0 0 .4em;max-width:none}
+.rep .rt{font-size:19px;font-weight:700;text-align:center;margin-bottom:6px;line-height:1.5}
+.rep .rt.plain{font-size:13px;font-weight:400;text-align:left;margin-bottom:0}
+.rep .rh{margin:8px 0 2px;font-size:13px;font-weight:400}
+.rep .rh.st{font-family:"Noto Sans JP",sans-serif;font-weight:800;font-size:15px;border-left:4px solid var(--bn);padding-left:6px}
+.rep .rfig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}
+.rep table{border-collapse:collapse;font-size:12px;width:100%;font-family:"Noto Sans JP",sans-serif}
+.rep th,.rep td{border:1px solid #94a3b8;padding:2px 6px}
+.rep td.n{text-align:right}
+/* 書体くらべ */
+.fbox{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px;min-height:190px;display:flex;align-items:center;justify-content:center}
+.fbox .body{font-size:14px;line-height:1.9;max-width:none;margin:0}
+.fbox .head{font-size:28px;font-weight:700;line-height:1.4;text-align:center;margin:0}
+.slide{width:100%;aspect-ratio:16/9;max-height:220px;background:#0f172a;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:6px;filter:blur(.0px)}
+.slide .s1{font-size:26px;font-weight:700}
+.slide .s2{font-size:15px}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.big2 div{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface)}
+.big2 b{display:block;font-size:46px;line-height:1.2;font-weight:700}
+.big2 small{color:var(--muted);font-size:12px}
+/* 等幅 */
+.mono-demo{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px;overflow-x:auto}
+.mono-demo .ln{font-size:22px;line-height:1.7;white-space:pre;position:relative;display:inline-block}
+.mono-demo .ln span{display:inline-block}
+.mono-demo.grid .ln span{box-shadow:inset -1px 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}
+.code{font-size:15px;line-height:1.6;white-space:pre;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow-x:auto}
+/* UD */
+.udrow{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+.udrow .lb{font-size:13px;font-weight:700;color:var(--muted);line-height:1.4}
+.udrow .tx{font-size:34px;letter-spacing:.04em;line-height:1.3;border:1px solid var(--line);border-radius:10px;padding:2px 12px;background:var(--surface);transition:filter .2s}
+.blurred .udrow .tx{filter:blur(1.6px)}
+.small .udrow .tx{font-size:16px}
+/* 表・グラフ */
+.tbl{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+.tbl th,.tbl td{border:1px solid var(--line2);padding:5px 10px;text-align:center}
+.tbl th{background:color-mix(in srgb,var(--accent) 12%,var(--surface));font-family:var(--disp)}
+.tbl.al td.t{text-align:left}.tbl.al td.n{text-align:right;font-variant-numeric:tabular-nums}
+.gbox svg{width:100%;height:auto;display:block}
+.gbox text{font-family:var(--body);fill:var(--ink)}
+</style>
+
+<nav class="pnav" id="pnav" aria-label="ページ切り替え"><div class="wrap">
+  <a href="#bn1" class="bn" data-g="bn">文章</a><a href="#ft1" class="ft" data-g="ft">書体</a><a href="#mf1" class="mf" data-g="mf">フォント</a><a href="#gr1" class="gr" data-g="gr">表・グラフ</a><a href="#sum" data-g="sum">まとめ</a><a href="#check" data-g="check">確認クイズ</a>
+</div></nav>
+
+<main class="pages" id="pages">
+
+<!-- ============ 文章表現 ============ -->
+<section id="bn1" class="pg sec bn" data-g="bn">
+  <div class="cols"><div class="cl"><header class="sec-h">
+    <div class="bighd"><span class="bsvg"><svg viewBox="0 0 120 90" role="img" aria-label="文書の見出しの行が光るアニメーション">
+        <rect x="22" y="6" width="76" height="78" rx="6" style="fill:color-mix(in srgb,var(--accent) 12%,var(--surface));stroke:var(--accent);stroke-width:3"/>
+        <rect class="m-pulse" x="34" y="16" width="52" height="10" rx="3" style="fill:var(--accent)"/>
+        <path d="M34 38 H86 M34 48 H86 M34 58 H74 M34 68 H82" style="stroke:var(--accent);stroke-width:3;stroke-linecap:round"/>
+      </svg></span><span class="bw">文章表現</span></div>
+    <p class="oneline">だれに・何を・どのように伝えるかを決めてから書く。</p>
+    <h2>文章表現の工夫</h2>
+    <p class="lead">文章で情報を伝えるときは、まず、<span class="term">だれに</span>（対象）・<span class="term">何を</span>（テーマ）・<span class="term">どのように</span>（媒体）伝えたいかを決める。</p>
+    <p class="lead">つくるときは、<span class="term">タイトル</span>（全体のテーマ）・<span class="term">見出し</span>（サブテーマ）を先に決めて（抽象化・構造化）、つぎにその中身を考えていくとよい。レポートや論文などでは、文章構造がはっきりわかるように、タイトルや見出しに目立つスタイルをつける。できれば、文章だけでなく、表や図も使う（可視化）。</p>
+  </header>
+  <figure class="callout">
+    <h3 class="sub">たとえると…</h3>
+    <p>タイトルと見出しは、文章の「地図」。読む人は、まず地図を見て、どこに何が書いてあるかをつかんでから読みはじめる。</p>
+  </figure>
+  <details><summary>考えてみよう：<br>掲示用のポスターと、提出するレポートでは、何がちがう？</summary>
+    <p>「どのように」（媒体）がちがうと、工夫も変わる。ポスターは遠くから一瞬で読まれるので、短い言葉と大きな文字・図。レポートは手元でじっくり読まれるので、見出しで構造をはっきりさせ、文章と表・図でくわしく伝える。</p>
+  </details>
+  </div><div class="cr">
+  <figure class="panel">
+    <h3 class="sub">レポートに工夫を加えよう</h3>
+    <p class="note">工夫をクリックして、1つずつ加えてみよう。</p>
+    <div class="tg" id="bnTg" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <button type="button" aria-pressed="false" data-k="title">タイトルをつける</button>
+      <button type="button" aria-pressed="false" data-k="head">見出しをつける</button>
+      <button type="button" aria-pressed="false" data-k="style">見出しを目立たせる</button>
+      <button type="button" aria-pressed="false" data-k="fig">表・図を使う</button>
+    </div>
+    <div class="rep serif" id="bnRep" style="margin-top:10px"></div>
+    <p class="panel-msg" id="bnMsg" aria-live="polite"></p>
+  </figure>
+  <figure class="panel">
+    <h3 class="sub">だれに・何を・どのように</h3>
+    <p class="note">選んでから、入れる箱をタップしよう。</p>
+    <div class="sorter" id="bnSort"></div>
+  </figure>
+  </div></div>
+</section>
+
+<!-- ============ 書体 ============ -->
+<section id="ft1" class="pg sec ft" data-g="ft">
+  <div class="cols"><div class="cl"><header class="sec-h">
+    <div class="bighd"><span class="bsvg"><svg viewBox="0 0 120 90" role="img" aria-label="2つの書体の文字のうち1つが光るアニメーション">
+        <rect x="8" y="14" width="48" height="62" rx="8" style="fill:color-mix(in srgb,var(--accent) 12%,var(--surface));stroke:var(--accent);stroke-width:3"/>
+        <rect class="m-pulse" x="64" y="14" width="48" height="62" rx="8" style="fill:var(--accent)"/>
+        <text x="32" y="58" text-anchor="middle" font-size="34" style="font-family:'Noto Serif JP',serif;fill:var(--accent)">永</text>
+        <text x="88" y="58" text-anchor="middle" font-size="34" font-weight="700" style="font-family:'Noto Sans JP',sans-serif;fill:#fff">永</text>
+      </svg></span><span class="bw">書体</span></div>
+    <p class="oneline">文字の特徴や様式。目的に合わせて選ぶ。</p>
+    <h2>書体とフォント</h2>
+    <p class="lead"><span class="term">書体</span>とは、文字の特徴や様式のこと。<span class="term">フォント</span>とは、同じ書体でデザインされた文字セットのこと（コンピュータで使う文字のデータ）。</p>
+    <p class="lead">書体には、横の線が縦の線より細く、ウロコやセリフとよばれるかざりがある<span class="term">明朝体</span>（和文）や<span class="term">セリフ体</span>（欧文）と、線の太さがほぼ一定で装飾がない<span class="term">ゴシック体</span>（和文）や<span class="term">サンセリフ体</span>（欧文）などがある。</p>
+    <p class="lead">レポートなどの一般の文章では、明朝体を使うと読みやすい。見出しは、目立たせるためにゴシック体などを使う。プレゼンテーション資料では、<span class="term">可読性</span>（読みやすさ）を重視して、ゴシック体やサンセリフ体を使うことが多い。</p>
+  </header>
+  <div class="big2">
+    <div><b class="serif">読<span style="font-size:.8em"> R</span></b><small>明朝体・セリフ体<br>横線が細く、かざりがある</small></div>
+    <div><b class="sans">読<span style="font-size:.8em"> R</span></b><small>ゴシック体・サンセリフ体<br>線の太さがほぼ一定</small></div>
+  </div>
+  </div><div class="cr">
+  <figure class="panel">
+    <h3 class="sub">書体を切りかえて見くらべよう</h3>
+    <div class="seg" id="ftUse">
+      <button type="button" aria-pressed="true" data-u="body">本文（長い文章）</button>
+      <button type="button" aria-pressed="false" data-u="head">見出し</button>
+      <button type="button" aria-pressed="false" data-u="slide">スライド（遠くから見る）</button>
+    </div>
+    <div class="seg" id="ftFace">
+      <button type="button" aria-pressed="true" data-f="serif">明朝体</button>
+      <button type="button" aria-pressed="false" data-f="sans">ゴシック体</button>
+    </div>
+    <div class="fbox" id="ftBox" style="margin-top:10px"></div>
+    <p class="panel-msg" id="ftMsg" aria-live="polite"></p>
+  </figure>
+  <figure class="panel">
+    <h3 class="sub">どちらの書体が合う？</h3>
+    <p class="scn" id="ftQ"></p>
+    <div class="opt4" id="ftOpts"></div>
+    <div class="ctl" style="margin:10px 0 0"><button class="btn" id="ftNext" type="button">次の場面へ ▶</button><span class="pnum" id="ftNum" style="font-family:var(--disp);font-weight:900;color:var(--muted)"></span></div>
+    <p class="panel-msg" id="ftQMsg" aria-live="polite"></p>
+  </figure>
+  </div></div>
+</section>
+
+<!-- ============ フォント ============ -->
+<section id="mf1" class="pg sec mf" data-g="mf">
+  <div class="cols"><div class="cl"><header class="sec-h">
+    <div class="bighd"><span class="bsvg"><svg viewBox="0 0 120 90" role="img" aria-label="同じ幅のマスに文字が並び、1つが光るアニメーション">
+        <g style="fill:color-mix(in srgb,var(--accent) 14%,var(--surface));stroke:var(--accent);stroke-width:2.5">
+          <rect x="8" y="30" width="22" height="30" rx="3"/><rect x="34" y="30" width="22" height="30" rx="3"/><rect x="86" y="30" width="22" height="30" rx="3"/>
+        </g>
+        <rect class="m-pulse" x="60" y="30" width="22" height="30" rx="3" style="fill:var(--accent)"/>
+      </svg></span><span class="bw">フォント</span></div>
+    <p class="oneline">文字の幅や、だれにでも読みやすい形の工夫。</p>
+    <h2>等幅フォントと<wbr>プロポーショナルフォント・<wbr>UDフォント</h2>
+    <p class="lead">フォントには、すべての文字の幅が一定の<span class="term">等幅フォント</span>と、文字によって幅が異なる<span class="term">プロポーショナルフォント</span>がある。和文は等幅、欧文はプロポーショナルが読みやすい。</p>
+    <p class="lead">プログラムのソースコードなどは、文字の位置がそろうように、等幅フォントがよく使われる。</p>
+    <p class="lead">高齢者など、文字を読みにくい特性のある人もふくめて、すべての人にとって読みやすいように工夫されたフォントを、<span class="term">ユニバーサルデザインフォント</span>（<span class="term">UDフォント</span>）という。<span class="term">可読性</span>・<span class="term">視認性</span>・<span class="term">判読性</span>に配慮されていて、たとえば、濁点・半濁点や、形の似た文字を区別しやすい。</p>
+  </header>
+  <div class="tips">
+    <div class="tip"><b>可読性</b>文章をすらすら読めるか</div>
+    <div class="tip"><b>視認性</b>ぱっと見て、目に入るか</div>
+    <div class="tip"><b>判読性</b>形の似た文字を、見分けられるか</div>
+  </div>
+  </div><div class="cr">
+  <figure class="panel">
+    <h3 class="sub">等幅とプロポーショナルをくらべよう</h3>
+    <div class="seg" id="mfSeg">
+      <button type="button" aria-pressed="true" data-m="mono">等幅フォント</button>
+      <button type="button" aria-pressed="false" data-m="prop">プロポーショナルフォント</button>
+    </div>
+    <div class="mono-demo grid" id="mfBox" style="margin-top:10px"></div>
+    <p class="panel-msg" id="mfMsg" aria-live="polite"></p>
+  </figure>
+  <figure class="panel">
+    <h3 class="sub">UDフォントで見分けやすく</h3>
+    <div class="seg" id="udSeg">
+      <button type="button" aria-pressed="true" data-v="plain">ふつうに見る</button>
+      <button type="button" aria-pressed="false" data-v="small">小さくして見る</button>
+      <button type="button" aria-pressed="false" data-v="blur">ぼやけて見る</button>
+    </div>
+    <div id="udBox" style="margin-top:10px">
+      <div class="udrow"><span class="lb">ふつうのフォント</span><span class="tx sans" style="font-weight:500">プブ 01OIli 6・8</span></div>
+      <div class="udrow"><span class="lb" style="color:var(--accent)">UDフォント</span><span class="tx udp">プブ 01OIli 6・8</span></div>
+    </div>
+    <p class="panel-msg" id="udMsg" aria-live="polite"></p>
+  </figure>
+  </div></div>
+</section>
+
+<!-- ============ 表・グラフ ============ -->
+<section id="gr1" class="pg sec gr" data-g="gr">
+  <div class="cols"><div class="cl"><header class="sec-h">
+    <div class="bighd"><span class="bsvg"><svg viewBox="0 0 120 90" role="img" aria-label="表とグラフのうちグラフの棒が光るアニメーション">
+        <path d="M10 78 H110 M10 78 V10" style="stroke:var(--accent);stroke-width:3;stroke-linecap:round"/>
+        <rect x="22" y="44" width="14" height="34" rx="2" style="fill:color-mix(in srgb,var(--accent) 30%,var(--surface));stroke:var(--accent);stroke-width:2"/>
+        <rect x="40" y="30" width="14" height="48" rx="2" style="fill:color-mix(in srgb,var(--accent) 30%,var(--surface));stroke:var(--accent);stroke-width:2"/>
+        <rect class="m-pulse" x="66" y="20" width="14" height="58" rx="2" style="fill:var(--accent)"/>
+        <rect x="84" y="36" width="14" height="42" rx="2" style="fill:color-mix(in srgb,var(--accent) 30%,var(--surface));stroke:var(--accent);stroke-width:2"/>
+      </svg></span><span class="bw">表・グラフ</span></div>
+    <p class="oneline">データの見せ方には、決まりごとがある。</p>
+    <h2>表・グラフを用いた表現</h2>
+    <p class="lead">データの<span class="term">可視化</span>には、表やグラフが有効である。</p>
+    <p class="lead"><b>表のあらわし方</b>：最初の行や列には<span class="term">項目名</span>をつける。それぞれの数値には<span class="term">単位</span>をつけない（単位は項目名に書く）。<span class="term">文字</span>は左揃え、<span class="term">数値</span>は右揃えにすると読みやすい。</p>
+    <p class="lead"><b>グラフのあらわし方</b>：軸には、それが何をあらわすかを、<span class="term">目盛</span>・単位とともに書く。グラフのどの部分が何を示したものかを<span class="term">凡例</span>であらわす。</p>
+  </header>
+  <details><summary>考えてみよう：<br>数値を右揃えにすると、なぜ読みやすい？</summary>
+    <p>一の位・十の位・小数点の位置がたてにそろうので、大きさを見くらべやすくなる。文字（ことば）は、読みはじめの位置がそろう左揃えが読みやすい。</p>
+  </details>
+  </div><div class="cr">
+  <figure class="panel">
+    <h3 class="sub">表を整えよう</h3>
+    <p class="note">ある高校の部活動（例）</p>
+    <div class="tg" id="tbTg" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <button type="button" aria-pressed="false" data-k="head">項目名をつける</button>
+      <button type="button" aria-pressed="false" data-k="unit">単位を項目名へ</button>
+      <button type="button" aria-pressed="false" data-k="align">文字は左・数値は右</button>
+    </div>
+    <div class="scroll" id="tbBox" style="margin-top:10px"></div>
+    <p class="panel-msg" id="tbMsg" aria-live="polite"></p>
+  </figure>
+  <figure class="panel">
+    <h3 class="sub">グラフを整えよう</h3>
+    <p class="note">図書室の貸出冊数（例）</p>
+    <div class="tg" id="gTg" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <button type="button" aria-pressed="false" data-k="scale">軸に目盛</button>
+      <button type="button" aria-pressed="false" data-k="unit">軸に単位</button>
+      <button type="button" aria-pressed="false" data-k="legend">凡例</button>
+    </div>
+    <div class="gbox" style="margin-top:8px"><svg id="gSvg" viewBox="0 0 400 230" role="img" aria-label="学年別の月ごとの貸出冊数の棒グラフ"></svg></div>
+    <p class="panel-msg" id="gMsg" aria-live="polite"></p>
+  </figure>
+  </div></div>
+</section>
+
+<!-- ============ まとめ ============ -->
+<section id="sum" class="pg sec" data-g="sum">
+  <div class="cols wide-col"><div class="cl"><header class="sec-h">
+    <h2>重要用語をカードで確認しよう</h2>
+    <p class="lead" style="margin-top:14px">カードをクリックすると裏返り、意味が確認できる。文章は「だれに・何を・どのように」を決めてから、タイトル・見出しで構造をはっきりさせる。書体・フォントは目的に合わせて選び、表・グラフは決まりごとを守って可視化する。</p>
+  </header>
+  <div class="cards" id="sumCards"></div>
+  </div></div>
+</section>
+
+<!-- ============ 確認クイズ ============ -->
+<section id="check" class="pg sec" data-g="check">
+  <div class="cols wide-col"><div class="cl">
+    <div class="qhead"><h2>確認クイズ</h2><div id="score" aria-live="polite"></div></div>
+    <div class="qz" id="qz"></div>
+  </div></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,p){return (p||document).querySelector(s)};
+var $$=function(s,p){return Array.prototype.slice.call((p||document).querySelectorAll(s))};
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mk(t,a,p,txt){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;if(p)p.appendChild(e);return e}
+function wait(ms){return new Promise(function(r){setTimeout(r,RM?0:ms)})}
+function press(group,btn){$$(group+' button').forEach(function(x){x.setAttribute('aria-pressed',x===btn)})}
+function easeIO(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function moveAlong(g,pts,ms){
+  return new Promise(function(resolve){
+    if(RM||pts.length<2){var last=pts[pts.length-1];g.setAttribute('transform','translate('+last[0]+','+last[1]+')');resolve();return}
+    var segs=[],total=0;for(var i=0;i<pts.length-1;i++){var d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);segs.push(d);total+=d}
+    var t0=performance.now();
+    function frame(now){
+      var p=Math.min(1,(now-t0)/ms),e=easeIO(p),d=e*total,i=0;
+      while(i<segs.length-1&&d>segs[i]){d-=segs[i];i++}
+      var a=pts[i],b=pts[i+1]||pts[i],sl=segs[i]||1,f=sl?d/sl:0;
+      var x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
+      g.setAttribute('transform','translate('+x+','+y+')');
+      if(p<1)requestAnimationFrame(frame);else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function tag(g,text,color){
+  var grp=mk('g',{},g),w=14+text.length*6.6;
+  mk('rect',{x:-w/2,y:-11,width:w,height:22,rx:11,fill:color},grp);
+  mk('text',{x:0,y:4,'text-anchor':'middle','font-size':'11','font-weight':'700',style:'fill:var(--surface)'},grp,text);
+  return grp;
+}
+function icon(p,kind,x,y,s){
+  var sc=s/22;
+  var g=mk('g',{transform:'translate('+(x-11*sc)+','+(y-11*sc)+') scale('+sc+')'},p);
+  var k={stroke:'var(--ink)','stroke-width':1.6,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+  if(kind==='pc'){mk('rect',Object.assign({x:2,y:3,width:18,height:12,rx:1.6},k),g);mk('line',Object.assign({x1:8,y1:19,x2:14,y2:19},k),g);mk('line',Object.assign({x1:11,y1:15,x2:11,y2:19},k),g)}
+  else if(kind==='phone'){mk('rect',Object.assign({x:6,y:1.5,width:10,height:19,rx:2.2},k),g);mk('line',Object.assign({x1:9.5,y1:17,x2:12.5,y2:17},k),g)}
+  else if(kind==='server'){mk('rect',Object.assign({x:3,y:2,width:16,height:7,rx:1.4},k),g);mk('rect',Object.assign({x:3,y:12,width:16,height:7,rx:1.4},k),g);mk('circle',{cx:6,cy:5.5,r:.9,fill:'var(--ink)',stroke:'none'},g);mk('circle',{cx:6,cy:15.5,r:.9,fill:'var(--ink)',stroke:'none'},g)}
+  else if(kind==='router'){mk('circle',Object.assign({cx:11,cy:14,r:3},k),g);mk('path',Object.assign({d:'M6 9a7 7 0 0 1 10 0M3.3 6.3a11 11 0 0 1 15.4 0'},k),g)}
+  else if(kind==='cloud'){mk('path',Object.assign({d:'M6 16a4 4 0 0 1 .4-8 5 5 0 0 1 9.6 1.6A3.6 3.6 0 0 1 16 16Z'},k),g)}
+  else if(kind==='sensor'){mk('circle',Object.assign({cx:11,cy:11,r:5},k),g);mk('path',Object.assign({d:'M11 7v4l3 2'},k),g)}
+  else if(kind==='ai'){mk('rect',Object.assign({x:4,y:4,width:14,height:14,rx:4},k),g);mk('circle',{cx:8.5,cy:11,r:1,fill:'var(--ink)',stroke:'none'},g);mk('circle',{cx:13.5,cy:11,r:1,fill:'var(--ink)',stroke:'none'},g);mk('path',Object.assign({d:'M8 15q3 2 6 0'},k),g)}
+  else if(kind==='drop'){mk('path',Object.assign({d:'M11 2c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z'},k),g)}
+  else if(kind==='fan'){mk('circle',Object.assign({cx:11,cy:11,r:2},k),g);[0,90,180,270].forEach(function(a){mk('path',Object.assign({d:'M11 11 q4 -1 4 -5',transform:'rotate('+a+' 11 11)'},k),g)})}
+  else if(kind==='bell'){mk('path',Object.assign({d:'M6 15c0-5 1.5-8 5-8s5 3 5 8H6Z'},k),g);mk('line',Object.assign({x1:9,y1:18,x2:13,y2:18},k),g)}
+  else if(kind==='block'){mk('rect',Object.assign({x:3,y:7,width:7,height:7,rx:1.3},k),g);mk('rect',Object.assign({x:12,y:7,width:7,height:7,rx:1.3},k),g);mk('line',Object.assign({x1:10,y1:10.5,x2:12,y2:10.5},k),g)}
+  else if(kind==='hmd'){mk('rect',Object.assign({x:2,y:7,width:18,height:9,rx:4},k),g);mk('circle',{cx:7.5,cy:11.5,r:1.3,fill:'var(--ink)',stroke:'none'},g);mk('circle',{cx:14.5,cy:11.5,r:1.3,fill:'var(--ink)',stroke:'none'},g)}
+  else if(kind==='eye'){mk('path',Object.assign({d:'M2 11s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z'},k),g);mk('circle',Object.assign({cx:11,cy:11,r:2.6},k),g)}
+  return g;
+}
+function node(p,o){
+  var g=mk('g',{'class':'bx'+(o.cls?' '+o.cls:''),'data-id':o.id||''},p),x=o.x,y=o.y,w=o.w,h=o.h;
+  mk('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:12,'class':'bx'},g);
+  icon(g,o.icon,x,y-h/2+16,18);
+  mk('text',{x:x,y:y+h/2-16,'text-anchor':'middle','font-size':'11.5','font-weight':'700',fill:'var(--ink)'},g,o.label);
+  g._s=mk('text',{x:x,y:y+h/2-4,'text-anchor':'middle','font-size':'10','class':'muted',fill:'var(--muted)'},g,o.sub||'');
+  return g;
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ========== 仕分け（共通） ========== */
+function makeSorter(el,items,bins,notes){
+  el.innerHTML='<ul class="chips"></ul><div class="bins"></div><div class="feedback" aria-live="polite"></div><div class="row"><button class="btn ghost" type="button">もう一度</button></div>';
+  var chips=el.querySelector('.chips'),binsEl=el.querySelector('.bins'),fb=el.querySelector('.feedback'),sel=null,done=0;
+  function build(){
+    chips.innerHTML='';binsEl.innerHTML='';fb.textContent='';fb.className='feedback';sel=null;done=0;
+    shuffle(items).forEach(function(it){
+      var li=document.createElement('li'),c=document.createElement('button');c.type='button';c.className='chip';c.textContent=it[0];c.setAttribute('data-a',it[1]);
+      c.addEventListener('click',function(){if(c.disabled)return;chips.querySelectorAll('.chip').forEach(function(x){x.classList.remove('sel')});c.classList.add('sel');sel=c;binsEl.querySelectorAll('.bin').forEach(function(b){b.classList.add('ready')})});
+      li.appendChild(c);chips.appendChild(li);
+    });
+    bins.forEach(function(bn){
+      var b=document.createElement('button');b.type='button';b.className='bin';b.innerHTML='<span class="bt">'+bn[1]+'</span><span class="bl"></span>';
+      b.addEventListener('click',function(){
+        if(!sel)return;
+        binsEl.querySelectorAll('.bin').forEach(function(x){x.classList.remove('ready')});
+        if(sel.getAttribute('data-a')===bn[0]){
+          var s=document.createElement('span');s.textContent=sel.textContent;b.querySelector('.bl').appendChild(s);
+          sel.classList.remove('sel');sel.classList.add('done');sel.disabled=true;done++;
+          fb.className='feedback ok';fb.textContent=notes[sel.textContent]||'正解！';
+          if(done===items.length)fb.textContent='全部正解！よくできました。';
+        }else{
+          fb.className='feedback ng';fb.textContent='「'+sel.textContent+'」はそこではないよ。もう一度考えてみよう。';
+          b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');sel.classList.remove('sel');
+        }
+        sel=null;
+      });
+      binsEl.appendChild(b);
+    });
+  }
+  el.querySelector('.row .btn').addEventListener('click',build);
+  build();
+}
+
+function T(p,x,y,s,o){var a={x:x,y:y,'font-size':String(o&&o.fs||11)};if(o&&o.anchor)a['text-anchor']=o.anchor;if(o&&o.bold)a['font-weight']='700';if(o&&o.st)a.style=o.st;return mk('text',a,p,s)}
+
+
+
+/* ========== 文章：レポートに工夫を加える ========== */
+(function(){
+var F={title:false,head:false,style:false,fig:false},rep=$('#bnRep'),msg=$('#bnMsg');
+var N={title:'タイトル',head:'見出し',style:'見出しのスタイル',fig:'表・図'};
+function draw(){
+  var h='';
+  h+=F.title?'<div class="rt sans">自転車通学についてのアンケート結果</div>':'<p class="rt plain">自転車通学について、アンケートをとりました。</p>';
+  var H=function(t){return F.head?'<div class="rh'+(F.style?' st':'')+'">'+t+'</div>':''};
+  h+=H('1　調査の目的');
+  h+='<p>学校の自転車置き場が混雑しているので、自転車で通学している人の数と、通学にかかる時間を調べた。</p>';
+  h+=H('2　調査の結果');
+  if(F.fig){
+    h+='<div class="rfig"><table><tr><th>学年</th><th>人数（人）</th></tr><tr><td>1年</td><td class="n">112</td></tr><tr><td>2年</td><td class="n">96</td></tr><tr><td>3年</td><td class="n">74</td></tr></table>'+
+      '<svg viewBox="0 0 160 90" style="width:100%;height:auto"><path d="M18 78 H156 M18 78 V6" stroke="#64748b" stroke-width="1.2"/>'+
+      [[112,'1年'],[96,'2年'],[74,'3年']].map(function(d,i){var hh=d[0]*0.6;return '<rect x="'+(32+i*42)+'" y="'+(78-hh)+'" width="26" height="'+hh+'" fill="#1D6FC9"/><text x="'+(45+i*42)+'" y="88" font-size="8" text-anchor="middle" fill="#334155">'+d[1]+'</text><text x="'+(45+i*42)+'" y="'+(74-hh)+'" font-size="8" text-anchor="middle" fill="#334155">'+d[0]+'</text>'}).join('')+'</svg></div>';
+    h+='<p>1年生がいちばん多く、学年が上がるほど少なかった。</p>';
+  }else h+='<p>自転車で通学している人は、1年生が112人、2年生が96人、3年生が74人で、1年生がいちばん多く、学年が上がるほど少なかった。</p>';
+  h+=H('3　考察');
+  h+='<p>1年生の自転車置き場を広くすると、混雑がへると考えられる。</p>';
+  rep.innerHTML=h;
+  var on=Object.keys(F).filter(function(k){return F[k]});
+  if(!on.length)msg.innerHTML='工夫する前：どこに何が書いてあるか、読みはじめないとわからない。';
+  else if(on.length===4)msg.innerHTML='<b>すべての工夫を加えた！</b>タイトルで全体のテーマが、見出しで構造が、表・図で数の大きさが、一目でわかる。';
+  else{
+    var t={title:'タイトルで、何についての文章かがすぐわかる。',head:'見出しで、文章の構造（目的・結果・考察）がわかる。',style:'見出しをゴシック体で大きくすると、本文（明朝体）と区別できて目立つ。',fig:'表やグラフにすると、数の大きさをくらべやすい（可視化）。'};
+    msg.innerHTML=on.map(function(k){return '<b>'+N[k]+'</b>：'+t[k]}).join('<br>');
+  }
+  if(F.style&&!F.head)msg.innerHTML+='<br>（見出しをつけると、スタイルの効果がわかるよ）';
+}
+$$('#bnTg button').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-k');F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);draw()})});
+draw();
+makeSorter($('#bnSort'),[['高校1年生の後輩','who'],['地域の高齢者','who'],['保護者','who'],['部活動の紹介','what'],['防災の備え','what'],['文化祭の案内','what'],['掲示用のポスター','how'],['学校のWebサイト','how'],['スライドで発表','how']],
+  [['who','だれに（対象）'],['what','何を（テーマ）'],['how','どのように（媒体）']],
+  {'高校1年生の後輩':'正解！ 伝える相手＝対象。','掲示用のポスター':'正解！ 伝える手段＝媒体。','部活動の紹介':'正解！ 伝える内容＝テーマ。'});
+$('#bnSort .bins').classList.add('b3');
+})();
+
+/* ========== 書体：見くらべ ========== */
+(function(){
+var use='body',face='serif',box=$('#ftBox'),msg=$('#ftMsg');
+var M={
+  body:{serif:'<b>本文 × 明朝体</b>：横線が細く、文字の形にメリハリがあるので、長い文章でも目が疲れにくく、読みやすい。レポートや論文の本文に向いている。',sans:'<b>本文 × ゴシック体</b>：読めるけれど、線が太く黒っぽいので、長い文章では明朝体より目が疲れやすい。'},
+  head:{serif:'<b>見出し × 明朝体</b>：上品だが、本文（明朝体）と見分けにくく、あまり目立たない。',sans:'<b>見出し × ゴシック体</b>：線が太く一定なので目立ち、本文と区別しやすい。見出しに向いている。'},
+  slide:{serif:'<b>スライド × 明朝体</b>：遠くから見ると、細い横線がかすれて読みにくい。',sans:'<b>スライド × ゴシック体</b>：遠くからでもはっきり見える（可読性・視認性が高い）。プレゼンテーション資料に向いている。'}
+};
+function draw(){
+  var c=face==='serif'?'serif':'sans';
+  if(use==='body')box.innerHTML='<p class="body '+c+'">情報デザインとは、効果的なコミュニケーションや問題解決のために、情報を整理したり、受け手にわかりやすく伝えたりするための考え方や表現方法である。文章で伝えるときは、まず、だれに、何を、どのように伝えたいかを決めることが大切だ。</p>';
+  else if(use==='head')box.innerHTML='<div style="width:100%"><p class="head '+c+'">情報デザインの工夫</p><p class="body serif" style="margin-top:8px">情報を正確に、わかりやすく伝えるためには、目的や受け手の状況に応じた表現方法を考える必要がある。</p></div>';
+  else box.innerHTML='<div class="slide '+c+'" style="filter:blur(.9px)"><div class="s1">文化祭の案内</div><div class="s2">9月14日（土）9:00〜15:00</div><div class="s2">体育館・各教室</div></div>';
+  msg.innerHTML=M[use][face]+(use==='slide'?'<br><small>（遠くから見たときのように、少しぼかしてある）</small>':'');
+}
+$$('#ftUse button').forEach(function(b){b.addEventListener('click',function(){press('#ftUse',b);use=b.getAttribute('data-u');draw()})});
+$$('#ftFace button').forEach(function(b){b.addEventListener('click',function(){press('#ftFace',b);face=b.getAttribute('data-f');draw()})});
+draw();
+var S=[['レポートや論文の本文',0,'長い文章は、明朝体が読みやすい。'],['プレゼンテーションのスライドの文字',1,'遠くからでも見やすいゴシック体が向いている。'],['新聞の記事の本文',0,'長い文章なので、明朝体が多い。'],['駅の案内標識',1,'遠くから、すばやく読めるゴシック体。'],['ポスターの大きな見出し',1,'目立たせたい見出しはゴシック体。'],['小説の本文',0,'長い文章を読みやすい明朝体。']];
+var O=['明朝体','ゴシック体'],cur=0,opts=$('#ftOpts');
+O.forEach(function(o,i){var b=document.createElement('button');b.type='button';b.innerHTML='<span class="'+(i?'sans':'serif')+'" style="font-size:18px;font-weight:700">'+o+'</span>';b.addEventListener('click',function(){
+  var s=S[cur];if(i===s[1]){b.classList.add('ok');$$('button',opts).forEach(function(x){x.disabled=true});$('#ftQMsg').innerHTML='<b>正解！</b>'+s[2]}
+  else{b.classList.add('bad');b.disabled=true;$('#ftQMsg').innerHTML='おしい。どんな場面で、どう読まれるかを考えよう。'}});opts.appendChild(b)});
+function show(){$('#ftQ').innerHTML='<span class="sn">場面'+(cur+1)+'</span>'+S[cur][0];$$('button',opts).forEach(function(x){x.disabled=false;x.classList.remove('ok','bad')});$('#ftNum').textContent=(cur+1)+' / '+S.length;$('#ftQMsg').innerHTML=''}
+$('#ftNext').addEventListener('click',function(){cur=(cur+1)%S.length;show()});
+show();
+})();
+
+/* ========== フォント：等幅・UD ========== */
+(function(){
+var box=$('#mfBox'),msg=$('#mfMsg'),m='mono';
+var L=['これはパイナップルです。','This is a pineapple.','iiiii WWWWW'];
+function draw(){
+  var c=m==='mono'?'udm':'udp';
+  box.className='mono-demo'+(m==='mono'?' grid':' grid');
+  box.innerHTML=L.map(function(t){return '<div class="ln '+c+'">'+t.split('').map(function(ch){return '<span>'+(ch===' '?'&nbsp;':ch)+'</span>'}).join('')+'</div>'}).join('<br>')+
+    '<div class="code '+c+'">name   = "pine"\nprice  = 300\ncount  = 12</div>';
+  msg.innerHTML=m==='mono'?'<b>等幅フォント</b>：どの文字も同じ幅（線の間かくが同じ）。和文は読みやすいが、欧文は「i」のまわりがすかすか、「W」はきゅうくつに見える。プログラムでは、<span style="white-space:nowrap">「=」の位置</span>がたてにそろう。'
+    :'<b>プロポーショナルフォント</b>：文字ごとに幅がちがう。欧文は自然な間かくで読みやすい。でも、プログラムでは、<span style="white-space:nowrap">「=」の位置</span>がそろわなくなる。';
+}
+$$('#mfSeg button').forEach(function(b){b.addEventListener('click',function(){press('#mfSeg',b);m=b.getAttribute('data-m');draw()})});
+draw();
+var ub=$('#udBox'),um=$('#udMsg');
+function ud(v){
+  ub.className=v==='blur'?'blurred':v==='small'?'small':'';
+  um.innerHTML=v==='plain'?'UDフォントは、濁点「゛」と半濁点「゜」が大きく、数字の「0」と英字の「O」、「1」と「l」と「I」の形のちがいがはっきりしている。'
+    :v==='small'?'小さな文字でも、UDフォントは「プ」と「ブ」、「6」と「8」を見分けやすい（判読性）。':'目が見えにくい人の見え方に近づけた。UDフォントのほうが、形のちがいが残りやすい。';
+}
+$$('#udSeg button').forEach(function(b){b.addEventListener('click',function(){press('#udSeg',b);ud(b.getAttribute('data-v'))})});
+ud('plain');
+})();
+
+/* ========== 表・グラフ ========== */
+(function(){
+var F={head:false,unit:false,align:false},box=$('#tbBox'),msg=$('#tbMsg');
+var D=[['サッカー部',32,2.5],['吹奏楽部',45,3.0],['写真部',8,1.5],['バスケットボール部',21,2.5]];
+function draw(){
+  var h='<table class="tbl'+(F.align?' al':'')+'">';
+  if(F.head)h+='<tr><th>部活動</th><th>部員数'+(F.unit?'（人）':'')+'</th><th>1日の練習時間'+(F.unit?'（時間）':'')+'</th></tr>';
+  D.forEach(function(d){h+='<tr><td class="t">'+d[0]+'</td><td class="n">'+d[1]+(F.unit?'':'人')+'</td><td class="n">'+d[2].toFixed(1)+(F.unit?'':'時間')+'</td></tr>'});
+  box.innerHTML=h+'</table>';
+  var t=[];
+  if(!F.head)t.push('項目名がないので、2列目・3列目の数が何をあらわすか、すぐにはわからない。');
+  if(F.head&&!F.unit)t.push('単位が数値のたびについていて、ごちゃごちゃして見える。');
+  if(!F.align)t.push('中央揃えだと、数値のけたの位置がそろわず、大きさをくらべにくい。');
+  msg.innerHTML=t.length?t.join('<br>'):'<b>整った！</b>項目名があり、単位は項目名に、文字は左揃え・数値は右揃え。数値のけたや小数点の位置がそろって、くらべやすい。';
+}
+$$('#tbTg button').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-k');F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);draw()})});
+draw();
+var G={scale:false,unit:false,legend:false},svg=$('#gSvg'),gm=$('#gMsg');
+var M=['4月','5月','6月','7月'],A=[120,95,140,80],B=[60,75,90,110],C1='#0B8A87',C2='#D4841F';
+function gdraw(){
+  svg.innerHTML='';var X0=58,Y0=190,H=150,Y=function(v){return Y0-v/160*H};
+  mk('path',{d:'M'+X0+' '+Y0+' H390 M'+X0+' '+Y0+' V'+(Y0-H-8),style:'stroke:var(--ink);stroke-width:1.5;fill:none'},svg);
+  if(G.scale)[0,40,80,120,160].forEach(function(v){mk('line',{x1:X0,y1:Y(v),x2:390,y2:Y(v),style:'stroke:var(--line);stroke-width:1'},svg);T(svg,X0-6,Y(v)+4,String(v),{anchor:'end',fs:11,st:'fill:var(--muted)'})});
+  if(G.unit){T(svg,X0-6,Y0-H-14,'（冊）',{anchor:'middle',fs:11,bold:true});T(svg,390,Y0+32,'（月）',{anchor:'end',fs:11,bold:true})}
+  M.forEach(function(mm,i){var x=X0+20+i*80;
+    mk('rect',{x:x,y:Y(A[i]),width:26,height:Y0-Y(A[i]),style:'fill:'+C1},svg);
+    mk('rect',{x:x+28,y:Y(B[i]),width:26,height:Y0-Y(B[i]),style:'fill:'+C2},svg);
+    T(svg,x+27,Y0+16,mm,{anchor:'middle',fs:12,bold:true});});
+  if(G.legend){mk('rect',{x:280,y:22,width:12,height:12,style:'fill:'+C1},svg);T(svg,296,32,'1年生',{fs:12});mk('rect',{x:336,y:22,width:12,height:12,style:'fill:'+C2},svg);T(svg,352,32,'2年生',{fs:12})}
+  var t=[];
+  if(!G.scale)t.push('目盛がないので、棒がどれくらいの数なのかわからない。');
+  if(!G.unit)t.push('単位がないので、何の数（冊？人？）なのかわからない。');
+  if(!G.legend)t.push('凡例がないので、2つの色が何をあらわすのかわからない。');
+  gm.innerHTML=t.length?t.join('<br>'):'<b>整った！</b>目盛・単位・凡例がそろって、「どの学年が・いつ・何冊借りたか」が読み取れる。';
+}
+$$('#gTg button').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-k');G[k]=!G[k];b.setAttribute('aria-pressed',G[k]);gdraw()})});
+gdraw();
+})();
+
+/* ========== まとめ：用語カード ========== */
+(function(){
+var C=[
+ ['対象・テーマ・媒体','文章で伝える前に決める「だれに・何を・どのように」。'],
+ ['タイトル・見出し','全体のテーマ・サブテーマ。先に決めて、文章の構造をはっきりさせる。'],
+ ['書体','文字の特徴や様式。'],
+ ['フォント','同じ書体でデザインされた文字セット。'],
+ ['明朝体・セリフ体','横線が細く、ウロコ・セリフのかざりがある。長い文章の本文に向く。'],
+ ['ゴシック体・サンセリフ体','線の太さがほぼ一定。見出しやプレゼン資料に向く。'],
+ ['等幅フォント','すべての文字の幅が一定のフォント。ソースコードなどに使う。'],
+ ['プロポーショナルフォント','文字によって幅が異なるフォント。欧文が読みやすい。'],
+ ['UDフォント','すべての人にとって読みやすいように工夫されたフォント。可読性・視認性・判読性に配慮。'],
+ ['項目名・単位','表の最初の行・列に項目名。単位は数値につけず、項目名に書く。'],
+ ['左揃え・右揃え','表の文字は左揃え、数値は右揃え。'],
+ ['凡例','グラフのどの部分が何を示したものかをあらわすもの。']
+];
+var wrap=$('#sumCards');
+C.forEach(function(t){var c=document.createElement('div');c.className='card3';c.innerHTML='<div class="in"><div class="fc">'+t[0]+'</div><div class="bc2">'+t[1]+'</div></div>';c.addEventListener('click',function(){c.classList.toggle('flip')});wrap.appendChild(c)});
+})();
+
+/* ========== 確認クイズ ========== */
+(function(){
+var QCAT={bn:'文章',ft:'書体',mf:'フォント',gr:'表・グラフ'};
+var Q=[
+ {q:'文章で情報を伝えるとき、まず決めることとして正しいものはどれか。',o:['だれに・何を・どのように','いつ・どこで・いくらで','書体・色・大きさ'],a:0,e:'対象（だれに）・テーマ（何を）・媒体（どのように）を決めます。',c:'bn'},
+ {q:'○か×か：レポートや論文を作成するときは、文章構造が明確になるよう、タイトルや見出しははっきりとわかるスタイルをつける。',o:['○','×'],a:0,e:'見出しなどで構造をはっきりさせると、読み手が内容をつかみやすくなります。',c:'bn'},
+ {q:'同じ書体でデザインされた文字セットのことを何というか。',o:['フォント','書体','ピクトグラム'],a:0,e:'書体は文字の特徴や様式、フォントはその書体でデザインされた文字セットです。',c:'ft'},
+ {q:'横の線が縦の線より細く、ウロコとよばれるかざりがある和文の書体はどれか。',o:['明朝体','ゴシック体','サンセリフ体'],a:0,e:'欧文でこれにあたるのがセリフ体です。',c:'ft'},
+ {q:'○か×か：ゴシック体は、明朝体と比べて線の太さがほぼ一定である。',o:['○','×'],a:0,e:'線の太さがほぼ一定で、装飾がないので目立ちます。',c:'ft'},
+ {q:'プレゼンテーション資料で、可読性を重視してよく使われる書体はどれか。',o:['明朝体やセリフ体','ゴシック体やサンセリフ体','手書き風の書体'],a:1,e:'遠くからでも読みやすいゴシック体やサンセリフ体がよく使われます。',c:'ft'},
+ {q:'すべての文字の幅が一定のフォントを何というか。',o:['等幅フォント','プロポーショナルフォント','UDフォント'],a:0,e:'プログラムのソースコードなどで、文字の位置をそろえるのに使われます。',c:'mf'},
+ {q:'○か×か：欧文は、等幅フォントで書くほうが読みやすい。',o:['○','×'],a:1,e:'欧文は、文字によって幅が異なるプロポーショナルフォントのほうが読みやすいです。',c:'mf'},
+ {q:'高齢者などもふくめ、すべての人にとって読みやすいように工夫されたフォントを何というか。',o:['UDフォント','等幅フォント','セリフ体'],a:0,e:'ユニバーサルデザインフォントの略です。可読性・視認性・判読性に配慮されています。',c:'mf'},
+ {q:'○か×か：表では、それぞれの数値に単位をつけて書く。',o:['○','×'],a:1,e:'単位は数値につけず、項目名に書きます。',c:'gr'},
+ {q:'表で、文字と数値の揃え方として正しいものはどれか。',o:['文字は左揃え、数値は右揃え','文字も数値も中央揃え','文字は右揃え、数値は左揃え'],a:0,e:'数値を右揃えにすると、けたの位置がそろってくらべやすくなります。',c:'gr'},
+ {q:'グラフのどの部分が何を示したものかをあらわすものを何というか。',o:['凡例','目盛','項目名'],a:0,e:'色や形が何をあらわすかを示します。',c:'gr'}
+];
+var MARU='<svg class="maru" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6C25 6 8 24 8 46C8 66 26 82 50 82C72 82 90 68 90 48C90 30 76 16 58 14" style="fill:none;stroke:#E31E24;stroke-width:11;stroke-linecap:round;stroke-linejoin:round"/></svg>';
+var qz=$('#qz'),done=0,score=0;
+Q.forEach(function(q,qi){
+  var fs=document.createElement('div');fs.className='q';
+  fs.innerHTML='<p class="qq">Q'+(qi+1)+'. '+q.q+' <span class="qcat" hidden style="color:var(--'+q.c+')">【'+QCAT[q.c]+'】</span></p><div class="opts"></div><p class="exp" hidden></p>';
+  var box=fs.querySelector('.opts');
+  q.o.forEach(function(t,oi){
+    var b=document.createElement('button');b.type='button';b.textContent=t;
+    b.addEventListener('click',function(){
+      var bs=box.querySelectorAll('button');bs.forEach(function(x){x.disabled=true});
+      bs[q.a].classList.add('ok');if(oi!==q.a)b.classList.add('bad');else score++;
+      var ex=fs.querySelector('.exp');ex.hidden=false;
+      ex.innerHTML=(oi===q.a?MARU+'正解！ ':'おしい。 ')+q.e;
+      fs.querySelector('.qcat').hidden=false;
+      done++;$('#score').textContent=score+' / '+Q.length+' 問正解'+(done===Q.length?(score===Q.length?'。全問正解です！':'。色のついたページにもどって確かめよう。'):'');
+    });
+    box.appendChild(b);
+  });
+  qz.appendChild(fs);
+});
+})();
+
+/* ページ切り替え */
+var ids=['bn1','ft1','mf1','gr1','sum','check'],links=$$('#pnav a');
+function show(id){
+  if(ids.indexOf(id)<0)id=ids[0];
+  var g=$('#'+id).getAttribute('data-g');
+  ids.forEach(function(k){$('#'+k).classList.toggle('on',k===id)});
+  links.forEach(function(a){if(a.getAttribute('data-g')===g)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  $('#'+id).scrollTop=0;window.scrollTo(0,0);
+}
+function curPage(){for(var i=0;i<ids.length;i++)if($('#'+ids[i]).classList.contains('on'))return i;return 0}
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();show(a.getAttribute('href').slice(1))})});
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;var tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();show(ids[Math.min(ids.length-1,curPage()+1)])}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(ids[Math.max(0,curPage()-1)])}
+});
+show((location.hash||'').slice(1));
+})();
+</script>
+
+<script>/* ==== HUB BEGIN（記録のしくみ。項目の一覧とクラスごとの表示は hub_config.js で決める） ==== */
+/* =====================================================================
+   Tの端末（ハブ）― 記録のしくみ（全ページ共通。ふだんは直さなくてよい）
+   ・項目の一覧と、クラスごとの表示は hub_config.js に書く（そちらを直す）
+   ・hub_config.js が読めないとき（zip を展開せずに開いたなど）は、下の DEF_ITEMS を使う
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var DEF_ITEMS = [
+    // ---- Tのえほん（確認クイズで全問正解 → gives のぶひん） ----
+    { id: 'tech08', kind: 'note', title: '情報社会を支える技術', file: 'joho_tech08_lab.html', gives: 'os' },
+    { id: 'tech09', kind: 'note', title: '情報社会の課題と未来', file: 'joho_tech09_lab.html', gives: 'os' },
+    { id: 'com10', kind: 'note', title: 'コミュニケーションとメディア', file: 'joho_com10_lab.html', gives: 'os' },
+    { id: 'cmp17', kind: 'note', title: 'データ圧縮と動画', file: 'joho_cmp17_lab.html', gives: 'os' },
+    { id: 'dsn18', kind: 'note', title: '情報デザインの手法', file: 'joho_dsn18_lab.html', gives: 'os' },
+    { id: 'dsnTerms', kind: 'note', title: '情報デザイン用語', file: 'joho_design_terms_lab.html', gives: 'os' },
+    { id: 'dsn20', kind: 'note', title: '情報デザインの工夫', file: 'joho_dsn20_lab.html', gives: 'os' },
+    { id: 'iro', kind: 'note', title: '図と色のデザイン', file: 'iro_lab.html', gives: 'os' },
+    { id: 'dsn22', kind: 'note', title: 'レイアウトとWebページ', file: 'joho_dsn22_lab.html', gives: 'os' },
+    { id: 'dsn23', kind: 'note', title: '情報デザインの実践', file: 'joho_dsn23_lab.html', gives: 'os' },
+    { id: 'hw',     kind: 'note', title: 'ハードウェアとソフトウェア', file: 'hardware-software.html', gives: 'os' },
+    { id: 'prog',   kind: 'note', title: 'プログラムが動くしくみ',     file: 'program-basic.html',     gives: 'cpu' },
+    { id: 'net',    kind: 'note', title: 'インターネットのしくみ',     file: 'network-internet.html',  gives: 'router' },
+    { id: 'pkt',    kind: 'note', title: 'パケットとプロトコル',       file: 'packet-protocol.html',   gives: 'tcpip' },
+    { id: 'protocolEhon', kind: 'note', title: 'プロトコルのえほん', sub: 'よみもの', file: 'protocol-ehon.html', gives: 'tcpip' },
+    { id: 'cs',     kind: 'note', title: 'クライアントとサーバ',       file: '', gives: 'mail' },      // file が '' のあいだは「準備中」
+    { id: 'www',    kind: 'note', title: 'WWW',                        file: 'www-webapp.html', gives: 'browser' },
+    { id: 'crypto', kind: 'note', title: '暗号',                       file: 'crypto.html', gives: 'sec' },
+    { id: 'cryptoEhon', kind: 'note', title: '暗号のえほん', sub: 'よみもの', file: 'angou-ehon.html', gives: 'sec' },
+    { id: 'progEhon1', kind: 'note', title: 'プログラムのえほん1', sub: 'よみもの', file: 'programming-ehon-1.html', gives: 'cpu' },
+    { id: 'progEhon2', kind: 'note', title: 'プログラムのえほん2', sub: 'よみもの', file: 'programming-ehon-2.html', gives: 'cpu' },
+    // ---- Tのスキル（脱出ゲーム。部屋2までクリア → gives のケーブル。needs をクリアすると開く） ----
+    { id: 'var',  kind: 'escape', title: '変数ステージ', sub: 'ドローン基地からの脱出', rooms: '倉庫 → 管制室',         file: 'drone_variable.html', ledger: 'var2',   gives: 'pwr' },
+    { id: 'arr',  kind: 'escape', title: '配列ステージ', sub: '格納庫からの脱出',       rooms: '格納庫 → 発進ゲート',   file: 'drone_array.html',    ledger: 'array2', gives: 'hdmi', needs: ['var'] },
+    { id: 'func', kind: 'escape', title: '関数ステージ', sub: 'サーバールームの謎',     rooms: '整備室 → サーバールーム', file: 'drone_function.html', ledger: 'fn2', gives: 'usb', needs: ['arr'] },
+    { id: 'lin',  kind: 'escape', title: '応用ステージ（線形探索）', sub: '倉庫の謎',         rooms: '資料室 → 倉庫',         file: 'drone_search.html', ledger: 'ls2', gives: 'lan', needs: ['func'] },
+    { id: 'bin',  kind: 'escape', title: '応用ステージ（二分探索）', sub: '地下倉庫の謎',     rooms: '記録室 → 地下倉庫',     file: 'drone_binary.html', ledger: 'bs2', gives: 'mem', needs: ['lin'] },
+    { id: 'bub', kind: 'escape', title: '応用ステージ（バブルソート）', sub: '仕分け室の謎', rooms: '仕分け室 → 管制室', file: 'drone_bubble.html', ledger: 'bb2', gives: 'ssd', needs: ['bin'] },
+    { id: 'sel', kind: 'escape', title: '応用ステージ（選択ソート）', sub: '選別室の謎', rooms: '選別室 → 発令所', file: 'drone_select.html', ledger: 'sl2', gives: 'kbd', needs: ['bub'] },
+    { id: 'base2', kind: 'escape', title: '上級ステージ（10進数→2進数）', sub: '通信基地の謎', rooms: '変換室 → 通信室', file: 'drone_base2.html', ledger: 'bn2', gives: 'cam', needs: ['sel'] },
+    { id: 'sieve', kind: 'escape', title: '上級ステージ（エラトステネスのふるい）', sub: '暗号研究所の謎', rooms: '研究室 → 暗号室', file: 'drone_sieve.html', ledger: 'sv2', gives: 'hdd', needs: ['base2'] }
+  ];
+  var CFG = window.HUB_CONFIG || {};
+  var ITEMS = Array.isArray(CFG.items) && CFG.items.length ? CFG.items : DEF_ITEMS;
+  var SHOW = CFG.show || {};
+
+  // 班PCにつくもの。type：hard（ハード）・soft（ソフト）・cable（ケーブル）。can：できるようになること
+  var GEAR = {
+    board:   { type: 'hard',  name: 'マザーボード', can: 'ぶひんをつなぐ土台ができた' },
+    cpu:     { type: 'hard',  name: 'CPU',         can: 'プログラムの命令を実行する部品が入った' },
+    ssd:     { type: 'hard',  name: 'SSD',         can: 'データを保存する場所ができた（速く読み書きできる）' },
+    mem:     { type: 'hard',  name: 'メモリ',       can: '作業中のデータを、一時的におぼえておけるようになった' },
+    psu:     { type: 'hard',  name: '電源ユニット（電源ケーブルつき）', can: 'コンセントの電気を、班PCで使える電気に変えられるようになった' },
+    case:    { type: 'hard',  name: '本体ケース',   can: 'ぶひんをケースに入れて、本体が完成した。電源が入る' },
+    disp:    { type: 'hard',  name: 'ディスプレイ（電源ケーブルつき）', can: '結果を映す画面ができた' },
+    hdmi:    { type: 'cable', name: 'HDMIケーブル', can: '本体とディスプレイがつながって、画面に映るようになった' },
+    kbd:     { type: 'hard',  name: 'キーボード（USBコードつき）', can: '文字を入力できるようになった' },
+    mouse:   { type: 'hard',  name: 'マウス（コードつき）', can: '画面の中を指して、クリックで操作できるようになった' },
+    os:      { type: 'soft',  name: 'OS',          can: 'ハードウェアとアプリの仲立ちをする、基本のソフトが入った。アプリを入れられる' },
+    printer: { type: 'hard',  name: 'プリンタ（電源ケーブルつき）', can: '紙に印刷する機械が来た' },
+    usb:     { type: 'cable', name: 'USBケーブル',  can: '本体とプリンタがつながった' },
+    driver:  { type: 'soft',  name: 'プリンタドライバ', can: 'OS がプリンタを動かせるようになった。印刷できる' },
+    onu:     { type: 'hard',  name: 'ONU（電源ケーブルつき）', can: '光回線の信号を、ネットワークの信号に変えられるようになった' },
+    router:  { type: 'hard',  name: 'ルータ（電源ケーブルつき）', can: '班PCのネットワークと、インターネットを中継できるようになった' },
+    lan:     { type: 'cable', name: 'LANケーブル',  can: '班PCとルータがつながった' },
+    tcpip:   { type: 'soft',  name: 'TCP/IP',      can: 'インターネットの通信のきまりで、データをやりとりできるようになった' },
+    secsoft: { type: 'soft',  name: 'セキュリティソフト', can: 'ウイルスやあやしい通信を見つけて、止められるようになった' },
+    browser: { type: 'soft',  name: 'Webブラウザ', can: 'Webページを表示するアプリが入った' },
+    http:    { type: 'soft',  name: 'HTTP',        can: 'Webサーバとやりとりするきまりで、Webページが見られるようになった' },
+    dns:     { type: 'soft',  name: 'DNS',         can: 'URL（名前）から IPアドレスを調べて、Webページを開けるようになった' },
+    sec:     { type: 'soft',  name: '暗号化（HTTPS）', can: '通信を暗号にして、安全にWebを使えるようになった' },
+    mail:    { type: 'soft',  name: 'メールアプリ', can: 'メールを送ったり、受け取ったりできるようになった' },
+    doc:     { type: 'soft',  name: '文書アプリ',   can: 'レポートや文章を作れるようになった' },
+    sheet:   { type: 'soft',  name: '表計算アプリ', can: '表やグラフを作れるようになった' },
+    spk:     { type: 'hard',  name: 'スピーカー',   can: '音を出せるようになった' },
+    cam:     { type: 'hard',  name: 'Webカメラ・マイク', can: 'ビデオ通話ができるようになった' },
+    hdd:     { type: 'hard',  name: 'バックアップ用のHDD', can: 'データのコピーをとっておけるようになった' }
+  };
+  // ぶひんが手に入る順：どの項目をクリアしても、クリアした数の順に、この順で1つずつ手に入る（hub_config.js の partOrder で変えられる）
+  //   本体（6こで完成）→ 画面・入力 → OS → 印刷 → 通信 → 守る → Web → アプリ。電源ケーブルは、機器についてくる
+  var DEF_ORDER = ['board', 'cpu', 'ssd', 'mem', 'psu', 'case',           // 【本体完成・電源が入る】
+    'disp', 'hdmi',                                                       // 【画面に映る】
+    'kbd', 'mouse',                                                       // 【文字を入力できる】【クリックで操作できる】
+    'os',                                                                 // 【アプリを入れられる】
+    'printer', 'usb', 'driver',                                           // 【印刷できる】
+    'onu', 'router', 'lan', 'tcpip',                                      // 【インターネットにつながる】
+    'secsoft',                                                            // 【ウイルスやあやしい通信を止められる】
+    'browser', 'http',                                                    // 【Webページを見られる】
+    'dns',                                                                // 【URL（名前）で開ける】
+    'sec', 'mail', 'doc', 'sheet', 'spk', 'cam', 'hdd'];                  // 項目が増えたとき用
+  var ORDER = (Array.isArray(CFG.partOrder) && CFG.partOrder.length ? CFG.partOrder : DEF_ORDER).filter(function (k, i, a) { return GEAR[k] && a.indexOf(k) === i; });
+  // つぎに手に入るぶひん（もう全部手に入れていたら null）
+  function nextPart() { var k = ORDER[parts().length]; return k ? { id: k, name: GEAR[k].name, can: GEAR[k].can, type: GEAR[k].type } : null; }
+  var TYPE_ICON = { hard: '🔧', soft: '💿', cable: '🔌' };
+
+  // 絵（viewBox 0 0 360 250）
+  var PART_SVG = {
+    disp:  '<rect x="16" y="18" width="178" height="118" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="3"/><rect class="pcScreen" x="26" y="28" width="158" height="96" rx="3" fill="#0ea5e9"/><rect x="92" y="136" width="26" height="16" fill="#334155"/><rect x="70" y="150" width="70" height="8" rx="3" fill="#475569"/><path d="M138 156 C 150 170, 132 200, 126 214" fill="none" stroke="#334155" stroke-width="2"/>',
+    cam:   '<rect x="95" y="8" width="20" height="10" rx="4" fill="#334155"/><circle cx="105" cy="13" r="3" fill="#38bdf8"/>',
+    spk:   '<rect x="200" y="96" width="22" height="58" rx="5" fill="#475569"/><circle cx="211" cy="112" r="6" fill="#1e293b"/><circle cx="211" cy="137" r="8" fill="#1e293b"/>',
+    router:'<rect x="198" y="44" width="34" height="16" rx="3" fill="#334155"/><g fill="#4ade80"><circle cx="205" cy="52" r="1.6"/><circle cx="211" cy="52" r="1.6"/><circle cx="217" cy="52" r="1.6"/></g><line x1="204" y1="44" x2="201" y2="32" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/><line x1="226" y1="44" x2="229" y2="32" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>',
+    kbd:   '<rect x="22" y="172" width="160" height="30" rx="5" fill="#cbd5e1"/><g fill="#94a3b8"><rect x="30" y="178" width="144" height="5" rx="1"/><rect x="30" y="186" width="144" height="5" rx="1"/><rect x="60" y="194" width="84" height="4" rx="1"/></g><path d="M182 186 C 214 204, 222 176, 238 172" fill="none" stroke="#94a3b8" stroke-width="2"/>',
+    mouse: '<ellipse cx="204" cy="188" rx="10" ry="15" fill="#cbd5e1"/><line x1="204" y1="174" x2="204" y2="184" stroke="#94a3b8" stroke-width="2"/><path d="M204 173 C 212 160, 226 166, 238 164" fill="none" stroke="#94a3b8" stroke-width="2"/>',
+    board: '<rect x="244" y="34" width="90" height="120" rx="3" fill="#15803d"/><g stroke="#4ade80" stroke-width="1.2" opacity=".7"><path d="M250 44 h30 v20 M326 44 v40 h-20 M252 140 h40 v-12 M320 146 h-16"/></g>',
+    cpu:   '<rect x="266" y="54" width="30" height="30" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="2"/><rect x="273" y="61" width="16" height="16" rx="2" fill="#334155"/>',
+    mem:   '<rect x="306" y="46" width="7" height="58" rx="1.5" fill="#1d4ed8"/><rect x="317" y="46" width="7" height="58" rx="1.5" fill="#1d4ed8"/><g fill="#facc15"><rect x="307" y="96" width="5" height="6"/><rect x="318" y="96" width="5" height="6"/></g>',
+    ssd:   '<rect x="248" y="162" width="34" height="14" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/><rect x="253" y="166" width="14" height="6" fill="#38bdf8"/>',
+    hdd:   '<rect x="290" y="158" width="40" height="22" rx="2" fill="#64748b"/><circle cx="304" cy="169" r="7" fill="#cbd5e1"/><circle cx="304" cy="169" r="2" fill="#475569"/><line x1="314" y1="163" x2="324" y2="175" stroke="#334155" stroke-width="2"/>',
+    psu:   '<rect x="244" y="186" width="90" height="32" rx="3" fill="#475569"/><circle cx="314" cy="202" r="11" fill="#1e293b"/><path d="M314 192 v20 M304 202 h20 M307 195 l14 14 M321 195 l-14 14" stroke="#64748b" stroke-width="1.5"/><path d="M252 196 l8 -6 l-3 6 l8 0 l-8 8 l3 -6 z" fill="#facc15"/><path d="M334 208 C 350 208, 344 226, 352 228" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/><rect x="348" y="220" width="10" height="14" rx="2" fill="#e2e8f0"/>',
+    case:  '<rect x="236" y="22" width="106" height="202" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="3"/>',
+    printer: '<rect x="150" y="156" width="40" height="14" rx="3" fill="#cbd5e1"/><rect x="156" y="148" width="28" height="9" fill="#f8fafc" stroke="#94a3b8" stroke-width=".8"/><rect x="155" y="166" width="30" height="3" fill="#475569"/><circle cx="184" cy="161" r="1.6" fill="#4ade80"/><path d="M152 168 C 140 176, 146 206, 140 214" fill="none" stroke="#334155" stroke-width="2"/>',
+    onu:   '<rect x="200" y="6" width="34" height="13" rx="3" fill="#e2e8f0"/><circle cx="205" cy="12.5" r="1.5" fill="#22c55e"/><circle cx="210" cy="12.5" r="1.5" fill="#22c55e"/><text x="231" y="15" text-anchor="end" font-size="6" font-weight="800" fill="#334155" font-family="system-ui,sans-serif">ONU</text><path d="M217 19 C 217 30, 214 36, 215 44" fill="none" stroke="#facc15" stroke-width="1.5"/>',
+    // ソフト（下の棚。ディスクの形。2だん）
+    os: '<circle cx="10" cy="228" r="7" fill="#e2e8f0"/><circle cx="10" cy="228" r="2" fill="#94a3b8"/><text x="20" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">OS</text>',
+    driver: '<circle cx="44" cy="228" r="7" fill="#cbd5e1"/><circle cx="44" cy="228" r="2" fill="#475569"/><text x="54" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">ドライバ</text>',
+    tcpip: '<circle cx="98" cy="228" r="7" fill="#a78bfa"/><circle cx="98" cy="228" r="2" fill="#6d28d9"/><text x="108" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">TCP/IP</text>',
+    secsoft: '<circle cx="148" cy="228" r="7" fill="#34d399"/><circle cx="148" cy="228" r="2" fill="#047857"/><text x="158" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">セキュリティ</text>',
+    browser: '<circle cx="218" cy="228" r="7" fill="#38bdf8"/><circle cx="218" cy="228" r="2" fill="#0369a1"/><text x="228" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">ブラウザ</text>',
+    http: '<circle cx="272" cy="228" r="7" fill="#f9a8d4"/><circle cx="272" cy="228" r="2" fill="#be185d"/><text x="282" y="231" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">HTTP</text>',
+    dns: '<circle cx="10" cy="247" r="7" fill="#fde68a"/><circle cx="10" cy="247" r="2" fill="#b45309"/><text x="20" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">DNS</text>',
+    sec: '<circle cx="48" cy="247" r="7" fill="#f472b6"/><circle cx="48" cy="247" r="2" fill="#be185d"/><text x="58" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">HTTPS</text>',
+    mail: '<circle cx="98" cy="247" r="7" fill="#fbbf24"/><circle cx="98" cy="247" r="2" fill="#b45309"/><text x="108" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">メール</text>',
+    doc: '<circle cx="146" cy="247" r="7" fill="#60a5fa"/><circle cx="146" cy="247" r="2" fill="#1d4ed8"/><text x="156" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">文書</text>',
+    sheet: '<circle cx="184" cy="247" r="7" fill="#4ade80"/><circle cx="184" cy="247" r="2" fill="#15803d"/><text x="194" y="250" font-size="8" font-weight="800" fill="#e2e8f0" font-family="system-ui,sans-serif">表計算</text>',
+    // ケーブル（電源ケーブルは、それぞれの機器の絵に入っている）
+    hdmi:  '<path d="M238 70 C 218 70, 226 112, 194 112" fill="none" stroke="#f87171" stroke-width="3.5" stroke-linecap="round"/>',
+    usb:   '<path d="M190 160 C 202 150, 226 158, 238 156" fill="none" stroke="#f87171" stroke-width="3" stroke-linecap="round"/>',
+    lan:   '<path d="M238 96 C 222 96, 226 70, 216 60" fill="none" stroke="#f87171" stroke-width="3.5" stroke-linecap="round"/>'
+  };
+  var DRAW_ORDER = ['case', 'disp', 'cam', 'spk', 'onu', 'router', 'printer', 'kbd', 'mouse', 'board', 'cpu', 'mem', 'ssd', 'hdd', 'psu', 'os', 'driver', 'tcpip', 'secsoft', 'browser', 'http', 'dns', 'sec', 'mail', 'doc', 'sheet', 'hdmi', 'usb', 'lan'];
+  var CASE_SVG = '<rect x="236" y="22" width="106" height="202" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="3"/>';
+  var OUTLETS = '<g opacity=".6"><rect x="347" y="218" width="12" height="18" rx="2" fill="#334155"/></g><line x1="14" y1="216" x2="240" y2="216" stroke="#1e293b" stroke-width="1"/>';
+
+  var KEY = 'droneHub_v1';
+  var TEAM_KEY = 'droneLessonTeam_set5';   // 脱出ゲームの記録（班・名前・ポイント）
+
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function rec() { var r = read(KEY); if (!r || typeof r !== 'object') r = {}; if (!r.cleared) r.cleared = {}; if (!Array.isArray(r.order)) r.order = []; return r; }
+  function save(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* 保存できない環境 */ } }
+  function item(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+
+  // 脱出ゲームの「自分」の記録（部屋2のクリア）
+  function ledgerCleared(key) {
+    var t = read(TEAM_KEY);
+    if (!t || t.me === null || t.me === undefined || !t.ledger) return false;
+    var l = t.ledger[t.me] || {};
+    return !!l[key];
+  }
+  function rawCleared(r, it) { return !!(r.cleared[it.id] || (it.ledger && ledgerCleared(it.ledger))); }
+  // クリアした順（ぶひんの順）を記録にそろえる
+  function sync() {
+    var r = rec(), changed = false;
+    ITEMS.forEach(function (it) { if (rawCleared(r, it) && r.order.indexOf(it.id) < 0) { r.order.push(it.id); changed = true; } });
+    if (changed) save(r);
+    return r;
+  }
+  function isCleared(id) { var it = item(id); return !!it && rawCleared(rec(), it); }
+  function clear(id) {
+    var r = rec();
+    if (!r.cleared[id]) r.cleared[id] = Date.now();
+    if (r.order.indexOf(id) < 0) r.order.push(id);
+    save(r);
+  }
+  function isOpen(id) {
+    var it = item(id); if (!it || !it.file) return false;
+    return (it.needs || []).every(isCleared);
+  }
+  function kindOf(id) { var p = part(id); return p && p.type === 'cable' ? 'cable' : 'part'; }
+  // 手に入ったもの（手に入れた順）
+  function parts() {
+    // クリアした順に、ORDER の順でぶひんが1つずつ手に入る（どの項目をクリアしたかは関係ない）
+    return sync().order.map(item).filter(Boolean).map(function (it, i) {
+      var k = ORDER[i], g = GEAR[k]; if (!g) return null;
+      return { item: it.id, kind: g.type === 'cable' ? 'cable' : 'part', id: k, part: { id: k, name: g.name, can: g.can, type: g.type } };
+    }).filter(Boolean);
+  }
+  // その項目で手に入ったもの（まだなら null）
+  function part(id) {
+    var ps = parts(), x = ps.filter(function (p) { return p.item === id; })[0], it = item(id);
+    return x ? x.part : null;
+  }
+  // クラス・班（一度決めたら変えられない。先生のリセットで外れる）
+  var LOCK = 'droneGroupLock';
+  function lockedGroup() { try { return localStorage.getItem(LOCK) || ''; } catch (e) { return ''; } }
+  function setGroup(g) { try { if (/^\d組\d班$/.test(g) && !lockedGroup()) localStorage.setItem(LOCK, g); } catch (e) { /* なし */ } return lockedGroup(); }
+  function team() {
+    var t = read(TEAM_KEY) || {};
+    var from = ''; try { from = localStorage.getItem('droneRegroupFrom') || ''; } catch (e) { /* なし */ }
+    var g = lockedGroup() || (t.group && t.group !== from ? t.group : '');   // 班を入力し直したあとは、古い班の記録を使わない
+    return { group: g, cls: (String(g).match(/^(\d)組/) || [])[1] || '', me: (t.group === g && t.names && t.me !== null && t.me !== undefined) ? (String(t.names[t.me] || '').trim() || (t.me + 1) + '号機') : '' };
+  }
+  // クラスごとの表示（hub_config.js の show）。書いていないクラスは default、それもなければ全部
+  function visible(id) {
+    var c = team().cls, list = (c && SHOW[c]) || SHOW['default'];
+    if (!list || list === 'all') return true;
+    return list.indexOf(id) >= 0;
+  }
+
+  // 班PCの絵：手に入れたものは色つき、まだのものは点線。hi のものは光らせる
+  // 実際のパソコンと同じように、そろったもので動き方が決まる
+  //   電源（電源ユニット＋電源コード）→ マザーボード・CPU・メモリ で動き出す → SSD（OS）で起動
+  //   → ディスプレイ＋HDMIケーブル で画面に映る → キーボード・マウス＋USBケーブル で操作できる
+  function owned() { var own = {}; parts().forEach(function (p) { own[p.id] = 1; }); return own; }
+  function pcState(own) {
+    own = own || owned();
+    var inner = ['board', 'cpu', 'ssd', 'mem', 'psu'], miss = inner.filter(function (k) { return !own[k]; });
+    var power = !miss.length && !!own.case, post = power, boot = post && !!own.os;
+    var screen = post && own.disp && own.hdmi, shown = boot && screen, input = own.kbd && own.mouse, usable = shown && input;
+    var print = usable && own.printer && own.usb && own.driver;
+    var net = usable && own.onu && own.router && own.lan && own.tcpip;
+    var web = net && own.browser && own.http;
+    var st = { power: power, post: post, boot: boot, shown: shown, usable: usable, print: !!print, net: !!net, web: !!web, fast: !!own.ssd };
+    var m = function (lv, msg) { st.lv = lv; st.msg = msg; return st; };
+    var nm = function (k) { return GEAR[k].name.replace(/（.*）/, ''); };
+    var n = Object.keys(own).length;
+    if (!n) return m(0, 'まだ ぶひん がない');
+    // ① 本体を組み立てているあいだ
+    if (miss.length) return m(1, '組み立て中：本体のぶひんが ' + (inner.length - miss.length) + ' / 5 そろった（まだ：' + miss.map(nm).join('・') + '）');
+    if (!own.case) return m(1, '本体のぶひんはそろった。ケースに入れると、本体が完成する（本体ケースがない）');
+    // ② 本体が完成：画面 → 入力 → OS
+    if (!own.disp) return m(2, '本体が完成して、電源が入った！ でも、画面がない（ディスプレイがない）');
+    if (!own.hdmi) return m(2, 'ディスプレイの電源は入ったが、本体とつながっていない（HDMIケーブルがない）');
+    if (!own.kbd) return m(3, '画面に映った！ でも、文字を入力できない（キーボードがない）');
+    if (!own.mouse) return m(3, '文字を入力できる！ でも、クリックで操作できない（マウスがない）');
+    if (!own.os) return m(4, 'キーボードとマウスで操作できる。でも、OS が入っていないので「起動できるものがありません」と出るだけ（OSがない）');
+    // ③ 班PCとして使える：できることが、1つずつ増える
+    var can = ['アプリを入れられる'];
+    if (print) can.push('印刷できる');
+    if (net) can.push('インターネットにつながる');
+    if (net && own.secsoft) can.push('ウイルスやあやしい通信を止められる');
+    if (web) can.push(own.dns ? 'URL で Webページを開ける' : 'Webページを見られる（IPアドレスで）');
+    if (web && own.dns && own.sec) can.push('安全に Web を使える');
+    ['mail', 'doc', 'sheet'].forEach(function (k) { if (own[k]) can.push(nm(k) + 'が使える'); });
+    // つぎにそろえるもの（いま組み立てているまとまり）
+    var groups = [[['printer', 'usb', 'driver'], '印刷できる'], [['onu', 'router', 'lan', 'tcpip'], 'インターネットにつながる'], [['secsoft'], 'ウイルスを止められる'],
+      [['browser', 'http'], 'Webページを見られる'], [['dns'], 'URL で開ける'], [['sec'], '安全に Web を使える']];
+    var next = '';
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i], lack = g[0].filter(function (k) { return !own[k]; });
+      if (lack.length) { if (lack.length < g[0].length) next = '（あと ' + lack.map(nm).join('・') + ' で、' + g[1] + '）'; break; }
+    }
+    return m(web ? 8 : net ? 7 : print ? 6 : 5, '🎉 班PCが使えるようになった！ ' + can.join('・') + next);
+  }
+  function pcSvg(hi, cls) {
+    var own = owned(), st = pcState(own);
+    var order = DRAW_ORDER;
+    var g = order.map(function (k) {
+      var has = !!own[k];
+      return '<g class="' + (has ? 'pcHas' : 'pcGhost') + (k === hi ? ' pcHi' : '') + '">' + PART_SVG[k] + '</g>';
+    }).join('');
+    return '<svg class="' + (cls || 'pcSvg') + '" viewBox="0 0 360 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="班PCの完成状況">' +
+      '<style>.pcGhost *{fill:none!important;stroke:#64748b!important;stroke-width:1.3!important;stroke-dasharray:4 3}.pcGhost{opacity:.55}.pcGhost text{fill:#64748b!important;stroke:none!important}' +
+      '.xmL{animation:xmL 1.6s steps(2) infinite}.xmL2{animation-delay:.8s}@keyframes xmL{50%{opacity:.25}}' +
+      '.pcHi{animation:pcHi 1.2s ease-in-out infinite}.pcHi path{stroke-width:5!important}@keyframes pcHi{0%,100%{filter:drop-shadow(0 0 0 #facc15)}50%{filter:drop-shadow(0 0 6px #facc15)}}' +
+      '@media (prefers-reduced-motion:reduce){.pcHi{animation:none;filter:drop-shadow(0 0 4px #facc15)}}</style>' +
+      OUTLETS + g + xmasSvg(hi) + (own.disp && !st.post ? '<text x="105" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">本体の電源が入っていない</text>' : own.disp && !own.hdmi ? '<text x="105" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">信号がありません（HDMI）</text>' : '') +
+      (own.disp && own.hdmi && st.post && !st.boot ? '<text x="34" y="46" font-size="9" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">No bootable device.</text><text x="34" y="60" font-size="9" fill="#fff" font-family="ui-monospace,Consolas,monospace">Insert boot disk_</text>' : '') +
+      (st.shown ? '<g font-family="system-ui,sans-serif"><text x="105" y="80" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">' + (st.usable ? '班PC Ready!' : 'Hello!') + '</text><g fill="#e0f2fe" opacity=".85"><rect x="34" y="34" width="14" height="12" rx="2"/><rect x="34" y="52" width="14" height="12" rx="2"/><rect x="34" y="70" width="14" height="12" rx="2"/></g><rect x="26" y="114" width="158" height="10" fill="#0369a1"/></g>' : '') +
+      (st.power && own.board ? '<circle cx="330" cy="30" r="3" fill="' + (st.post ? '#4ade80' : '#f59e0b') + '"/>' : '') + (st.shown && st.web ? '<text x="180" y="121" text-anchor="end" font-size="9" fill="#fff" font-family="system-ui,sans-serif">🌐</text>' : '') + (st.shown ? '<text x="30" y="121" font-size="7" fill="#fff" font-family="system-ui,sans-serif">' + (st.fast ? 'SSD' : 'HDD') + '</text>' : '') +
+      '</svg>';
+  }
+
+  // ぶひんのカード（どのページのデザインにも合うよう、スタイルは中に書く）
+  function partCard(id, opt) {
+    var p = part(id); if (!p) return '';
+    opt = opt || {};
+    var cab = p.type === 'cable', col = cab ? '#f87171' : '#facc15';
+    return '<div style="margin:14px auto;max-width:560px;background:#020617;border:' + (cab ? 3 : 2) + 'px solid ' + col + ';border-radius:14px;padding:14px 18px;color:#e2e8f0;font:700 15px/1.7 system-ui,-apple-system,\'Hiragino Sans\',sans-serif;text-align:center' + (cab ? ';box-shadow:0 0 18px rgba(248,113,113,.45)' : '') + '">' +
+      '<div style="color:' + (cab ? '#fecaca' : '#fde68a') + ';font-size:17px;font-weight:900">' + (cab ? '🔌 班PCの ケーブル を手に入れた！' : TYPE_ICON[p.type] + ' 班PCの ぶひん（' + (p.type === 'soft' ? 'ソフトウェア' : 'ハードウェア') + '）を手に入れた！') + '</div>' +
+      '<div style="max-width:300px;margin:6px auto">' + pcSvg(p.id, 'pcSvgCard').replace('<svg ', '<svg style="width:100%;height:auto;display:block" ') + '</div>' +
+      '<div style="font-size:20px;font-weight:900;color:#fef3c7">' + p.name + '</div>' +
+      '<div style="font-size:14px;color:#cbd5e1">' + p.can + '</div>' +
+      '<div style="margin-top:6px;font-size:13px;color:#94a3b8;word-break:keep-all;overflow-wrap:anywhere">いまの班PC：' + pcState().msg + '</div>' +
+      (opt.link === false ? '' : '<a href="index.html" style="display:inline-block;margin-top:8px;background:#0ea5e9;color:#fff;border-radius:10px;padding:6px 16px;text-decoration:none">📱 Tの端末にもどる</a>') +
+      '</div>';
+  }
+
+  // えほん：確認クイズを見張って、全問正解ならぶひんを出す。まちがいがあれば「もう一度」
+  function autoQuiz(id) {
+    function setup() {
+      var score = document.getElementById('score');
+      if (!score) return;
+      var box = document.createElement('div');
+      box.id = 'hubBox';
+      var host = score.closest ? score.closest('.qhead') : null;
+      (host && host.parentNode ? host.parentNode : score.parentNode).insertBefore(box, host ? host.nextSibling : score.nextSibling);
+      var page = score.parentNode && score.parentNode.closest ? score.parentNode.closest('[id]') : null;
+      function retry() {
+        location.hash = page ? page.id : '';
+        location.reload();
+      }
+      var note = function (t) { return '<div style="margin:10px auto;max-width:560px;text-align:center;font:700 14px/1.6 system-ui,sans-serif;color:#64748b">' + t + '</div>'; };
+      function update() {
+        var t = score.textContent || '';
+        if (t.indexOf('全問正解') >= 0) { clear(id); box.innerHTML = partCard(id); return; }
+        if (/問正解。/.test(t)) {
+          box.innerHTML = '<div style="margin:12px auto;max-width:560px;text-align:center;font:700 15px/1.7 system-ui,sans-serif;color:#475569">全問正解で、班PCの ぶひん が手に入る。' +
+            '<br><button type="button" id="hubRetryBtn" style="margin-top:6px;font:inherit;background:#0ea5e9;color:#fff;border:0;border-radius:10px;padding:6px 18px;cursor:pointer">🔁 もう一度ちょうせんする</button></div>';
+          var b = document.getElementById('hubRetryBtn'); if (b) b.onclick = retry;
+          return;
+        }
+        var p = part(id);
+        box.innerHTML = p ? note('✓ クリアずみ（ぶひん：' + p.name + '）') : note('🔧 全問正解すると、班PCの ぶひん が手に入る');
+      }
+      new MutationObserver(update).observe(score, { childList: true, characterData: true, subtree: true });
+      update();
+      // Tの端末へもどるボタン（右下）
+      var a = document.createElement('a');
+      a.href = 'index.html'; a.textContent = '📱 Tの端末';
+      a.setAttribute('style', 'position:fixed;right:12px;bottom:12px;z-index:9999;background:#0f172a;color:#fde68a;border:2px solid #facc15;border-radius:999px;padding:6px 14px;font:800 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35)');
+      document.body.appendChild(a);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+  }
+
+  // ---- 期間限定（クリスマス）のぶひん：配列ステージのクリスマス版を脱出すると、プレゼント箱から1つ出る ----
+  //   hub_config.js の xmas: { from: '12-01', to: '12-25' } で期間を決める（月-日）。URL に ?xmas=on をつけると、期間外でも確かめられる
+  var XMAS_GEAR = {
+    light:  { type: 'xmas', name: '本体のLEDイルミ', can: '本体のケースが、クリスマスの色に光るようになった' },
+    kbdl:   { type: 'xmas', name: 'キーボードのイルミ', can: 'キーボードのキーが、赤と緑に光るようになった' },
+    mousel: { type: 'xmas', name: 'マウスのイルミ', can: 'マウスが、金色に光るようになった' },
+    hat:    { type: 'xmas', name: 'サンタ帽', can: 'ディスプレイに、サンタ帽をかぶせた' },
+    tree:   { type: 'xmas', name: 'ミニツリー', can: '班PCの上に、小さなツリーをかざった' },
+    star:   { type: 'xmas', name: '星のステッカー', can: '本体に、金色の星のステッカーをはった' },
+    stkt:   { type: 'xmas', name: 'ツリーのステッカー', can: '本体に、クリスマスツリーのステッカーをはった' },
+    stks:   { type: 'xmas', name: '雪だるまのステッカー', can: 'ディスプレイのスタンドに、雪だるまのステッカーをはった' },
+    snow:   { type: 'xmas', name: '雪の壁紙', can: '画面の背景に、雪がふるようになった' },
+    bell:   { type: 'xmas', name: 'ベルの通知音', can: '知らせが来ると、ベルが鳴るようになった' },
+    appS:   { type: 'xmas', name: 'サンタ追跡アプリ', can: 'サンタが今どこを飛んでいるか、地図で見られるようになった' },
+    appC:   { type: 'xmas', name: 'カードづくりアプリ', can: 'クリスマスカードを作れるようになった' },
+    appM:   { type: 'xmas', name: 'ジングルベル演奏アプリ', can: 'キーボードで、ジングルベルを演奏できるようになった' },
+    printer:{ type: 'xmas', name: 'プリンタ', can: '作ったものを、紙に印刷できるようになった' },
+  };
+  var XMAS_ORDER = ['snow', 'kbdl', 'light', 'mousel', 'hat', 'tree', 'star', 'stkt', 'stks', 'bell', 'appS', 'appC', 'appM'];   // この順に出る（つける機器があるものの中で、いちばん前）
+  var XMAS_SVG = {
+    snow:  '<rect x="26" y="28" width="158" height="96" rx="3" fill="#1e3a8a"/><path d="M26 106 Q60 96 100 104 T184 100 V124 H26 Z" fill="#f8fafc"/><g><polygon points="160,74 150,92 170,92" fill="#16a34a"/><polygon points="160,84 148,104 172,104" fill="#15803d"/><rect x="158" y="104" width="4" height="4" fill="#78350f"/><circle cx="160" cy="73" r="2.4" fill="#facc15"/></g><g fill="#fff"><circle cx="40" cy="40" r="2"/><circle cx="70" cy="60" r="1.5"/><circle cx="104" cy="36" r="2.2"/><circle cx="140" cy="54" r="1.6"/><circle cx="120" cy="88" r="1.4"/><circle cx="52" cy="84" r="1.6"/><circle cx="92" cy="72" r="2"/><circle cx="176" cy="44" r="1.5"/><circle cx="32" cy="64" r="1.4"/></g>',
+    hat:   '<path d="M20 22 Q40 -2 66 4 L62 22 Z" fill="#dc2626"/><rect x="14" y="16" width="54" height="9" rx="4.5" fill="#f8fafc"/><circle cx="68" cy="5" r="5" fill="#f8fafc"/>',
+    tree:  '<g><polygon points="289,2 280,12 298,12" fill="#16a34a"/><polygon points="289,7 277,19 301,19" fill="#15803d"/><rect x="287" y="19" width="4" height="3" fill="#78350f"/><circle cx="289" cy="2" r="2" fill="#facc15"/><circle cx="285" cy="15" r="1.2" fill="#f87171"/><circle cx="293" cy="11" r="1.2" fill="#60a5fa"/></g>',
+    light: '<g><circle class="xmL" cx="244" cy="24" r="2.6" fill="#f87171"/><circle class="xmL xmL2" cx="257" cy="24" r="2.6" fill="#4ade80"/><circle class="xmL" cx="270" cy="24" r="2.6" fill="#facc15"/><circle class="xmL xmL2" cx="310" cy="24" r="2.6" fill="#60a5fa"/><circle class="xmL" cx="323" cy="24" r="2.6" fill="#f87171"/><circle class="xmL xmL2" cx="336" cy="24" r="2.6" fill="#4ade80"/><circle class="xmL" cx="339" cy="60" r="2.6" fill="#facc15"/><circle class="xmL xmL2" cx="339" cy="100" r="2.6" fill="#f87171"/><circle class="xmL" cx="339" cy="140" r="2.6" fill="#60a5fa"/><circle class="xmL xmL2" cx="339" cy="180" r="2.6" fill="#4ade80"/><circle class="xmL" cx="239" cy="80" r="2.6" fill="#f87171"/><circle class="xmL xmL2" cx="239" cy="130" r="2.6" fill="#facc15"/><circle class="xmL" cx="239" cy="180" r="2.6" fill="#4ade80"/></g>',
+    kbdl:  '<g opacity=".85"><rect class="xmL" x="30" y="178" width="72" height="5" rx="1" fill="#ef4444"/><rect class="xmL xmL2" x="102" y="178" width="72" height="5" rx="1" fill="#22c55e"/><rect class="xmL xmL2" x="30" y="186" width="72" height="5" rx="1" fill="#22c55e"/><rect class="xmL" x="102" y="186" width="72" height="5" rx="1" fill="#ef4444"/><rect class="xmL" x="60" y="194" width="84" height="5" rx="1" fill="#facc15"/></g>',
+    mousel:'<ellipse class="xmL" cx="204" cy="188" rx="13" ry="18" fill="none" stroke="#facc15" stroke-width="2.5"/>',
+    bell:  '<g><path d="M204 96 Q204 84 211 84 Q218 84 218 96 L220 99 L202 99 Z" fill="#facc15" stroke="#b45309" stroke-width="1"/><circle cx="211" cy="101" r="2" fill="#b45309"/><path d="M207 82 l4 3 l4 -3" fill="none" stroke="#dc2626" stroke-width="2"/></g>',
+    star:  '<polygon points="320,118 323,126 331,126 325,131 327,139 320,134 313,139 315,131 309,126 317,126" fill="#facc15" stroke="#b45309" stroke-width="1"/>',
+    stkt:  '<g><rect x="242" y="114" width="22" height="26" rx="4" fill="#f8fafc"/><polygon points="253,117 245,128 261,128" fill="#16a34a"/><polygon points="253,122 244,135 262,135" fill="#15803d"/><rect x="251" y="135" width="4" height="3" fill="#78350f"/><circle cx="253" cy="117" r="1.6" fill="#facc15"/></g>',
+    stks:  '<g transform="translate(105 141) scale(.75)"><circle cx="0" cy="6" r="6" fill="#f8fafc" stroke="#94a3b8" stroke-width=".8"/><circle cx="0" cy="-4" r="4.2" fill="#f8fafc" stroke="#94a3b8" stroke-width=".8"/><rect x="-4" y="-10" width="8" height="2" fill="#111827"/><rect x="-2" y="-14" width="4" height="4" fill="#111827"/><circle cx="-1.4" cy="-4.5" r=".7" fill="#111827"/><circle cx="1.4" cy="-4.5" r=".7" fill="#111827"/><path d="M-3 0 h7" stroke="#dc2626" stroke-width="1.6"/></g>',
+    appS:  '<g><rect x="166" y="32" width="14" height="14" rx="3" fill="#b91c1c"/><text x="173" y="42.5" text-anchor="middle" font-size="9">🎅</text></g>',
+    appM:  '<g><rect x="166" y="66" width="14" height="14" rx="3" fill="#1d4ed8"/><text x="173" y="76.5" text-anchor="middle" font-size="9">🔔</text></g>',
+    appC:  '<g><rect x="166" y="49" width="14" height="14" rx="3" fill="#15803d"/><text x="173" y="59.5" text-anchor="middle" font-size="9">💌</text></g>',
+  };
+  // できること（カードづくりアプリとプリンタは、そろうと印刷できる）
+  function xmasCan(k) {
+    var g = XMAS_GEAR[k], got = xmasGot();
+    if (k === 'appC') return pcState().print ? 'クリスマスカードを作って、プリンタで印刷できるようになった' : 'クリスマスカードを作れるようになった（プリンタ・USBケーブル・プリンタドライバがそろうと、印刷もできる）';
+    return g ? g.can : '';
+  }
+  function xmasRange() { var x = (window.HUB_CONFIG || {}).xmas || {}; return { from: x.from || '12-01', to: x.to || '12-25' }; }
+  function xmasOn(d) {
+    try { if (/[?&]xmas=on\b/.test(location.search)) return true; } catch (e) { /* なし */ }
+    d = d || new Date();
+    var R = xmasRange(), md = ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    return md >= R.from && md <= R.to;
+  }
+  function xmasRec(r) {
+    if (!r.xmas || typeof r.xmas !== 'object') r.xmas = {}; if (!Array.isArray(r.xmas.got)) r.xmas.got = []; if (!r.xmas.box || typeof r.xmas.box !== 'object') r.xmas.box = {};
+    if (r.xmas.v !== 2) xmasRedo(r.xmas);
+    return r.xmas;
+  }
+  // 順番を決める前（ランダムだったころ）に開けた箱の中身を、いまの順に入れかえる（1回だけ）
+  //   ステージの順（配列 → 関数 → 線形探索 → 二分探索 → バブルソート → 選択ソート）、同じステージは開けた順
+  function xmasRedo(x) {
+    var st = ['', 'fn|', 'ls|', 'bs|', 'bb|', 'sl|'], pre = /^(fn|ls|bs|bb|sl)\|/;
+    var keys = Object.keys(x.box).filter(function (k) { return x.box[k]; });
+    var unit = function (k) { var m = k.match(pre); return m ? m[1] + '|' : ''; };
+    keys.sort(function (a, b) { var d = st.indexOf(unit(a)) - st.indexOf(unit(b)); return d || (Number(a.split('|').pop()) || 0) - (Number(b.split('|').pop()) || 0); });
+    var got = [];
+    keys.forEach(function (k) { var ok = XMAS_ORDER.filter(function (g) { return got.indexOf(g) < 0 && xmasCanGet(g); }); var g = ok[0] || ''; x.box[k] = g; if (g) got.push(g); });
+    x.got = got; x.v = 2;
+    try { var r = read(KEY) || {}; r.xmas = x; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* なし */ }
+  }
+  function xmasGot() { return xmasRec(rec()).got.filter(function (k) { return XMAS_GEAR[k]; }); }
+  // プレゼント箱（key ごとに1つ）。まだ開けていなければ undefined、開けたら出たぶひん（全部そろっていたら ''）
+  function xmasBox(key) { return xmasRec(rec()).box[key]; }
+  // 期間限定のぶひんは、つける先の機器（ふつうのぶひん）を持っているときだけ出る
+  var XMAS_NEED = { light: ['case'], tree: ['case'], star: ['case'], stkt: ['case'], kbdl: ['kbd'], mousel: ['mouse'],
+    hat: ['disp'], stks: ['disp'], snow: ['disp', 'os'], bell: ['os'], appS: ['os'], appC: ['os'], appM: ['os'] };
+  function xmasCanGet(k) { var own = owned(); return (XMAS_NEED[k] || []).every(function (n) { return own[n]; }); }
+  function xmasNeedTxt(k) { var own = owned(); return (XMAS_NEED[k] || []).filter(function (n) { return !own[n]; }).map(function (n) { return GEAR[n].name.replace(/（.*）/, ''); }).join('・'); }
+  // プレゼント箱を開ける。出せるぶひんがまだないとき（つける機器がない）は、開けずに null
+  function xmasOpen(key) {
+    var r = rec(), x = xmasRec(r);
+    if (x.box[key] !== undefined) return x.box[key];
+    var rest = XMAS_ORDER.filter(function (k) { return x.got.indexOf(k) < 0; });
+    var ok = rest.filter(xmasCanGet);
+    if (rest.length && !ok.length) return null;
+    var k = ok.length ? ok[0] : '';
+    x.box[key] = k; if (k) x.got.push(k); x.v = 2;
+    save(r);
+    return k;
+  }
+  // そのステージ（'array' か 'fn'）のプレゼント箱から出たぶひん
+  function xmasFrom(unit) {
+    var box = xmasRec(rec()).box;
+    var pre = /^(fn|ls|bs|bb|sl)\|/;
+    return Object.keys(box).filter(function (k) { return unit === 'array' ? !pre.test(k) : k.indexOf(unit + '|') === 0; }).map(function (k) { return box[k]; }).filter(function (k) { return XMAS_GEAR[k]; });
+  }
+  function xmasSvg(hi) {
+    return xmasGot().map(function (k) { return '<g class="pcXmas' + (k === hi ? ' pcHi' : '') + '"><title>' + XMAS_GEAR[k].name + '</title>' + XMAS_SVG[k] + '</g>'; }).join('');
+  }
+  // 期間限定のぶひんの一覧（持っているものに ✓。hi は、いま手に入れたもの）
+  function xmasList(hi) {
+    var got = xmasGot();
+    return '<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px">' + XMAS_ORDER.map(function (k) {
+      var has = got.indexOf(k) >= 0, now = k === hi;
+      return '<span style="display:inline-block;white-space:nowrap;border-radius:999px;padding:2px 9px;font:800 12px/1.6 system-ui,sans-serif;' +
+        (now ? 'background:#facc15;color:#14532d' : has ? 'background:#166534;color:#f0fdf4;border:1px solid #4ade80' : 'background:transparent;color:#94a3b8;border:1px dashed #64748b') + '">' +
+        (has ? '✓ ' : '') + XMAS_GEAR[k].name + (!has && !xmasCanGet(k) ? '（' + xmasNeedTxt(k) + 'がいる）' : '') + '</span>';
+    }).join('') + '</div>';
+  }
+  function xmasCard(k) {
+    var g = XMAS_GEAR[k]; if (!g) return '';
+    return '<div style="margin:14px auto;max-width:560px;background:#14532d;border:3px solid #facc15;border-radius:14px;padding:14px 18px;color:#f0fdf4;font:700 15px/1.7 system-ui,sans-serif;text-align:center">' +
+      '<div style="color:#fde68a;font-size:17px;font-weight:900">🎄 プレゼントの中身は…</div>' +
+      '<div style="font-size:24px;font-weight:900;color:#fef3c7;margin:4px 0 2px">🎁 ' + g.name + '</div>' +
+      '<div style="font-size:14px;color:#dcfce7">' + xmasCan(k) + '</div>' +
+      '<div style="max-width:300px;margin:6px auto">' + pcSvg(k, 'pcSvgCard').replace('<svg ', '<svg style="width:100%;height:auto;display:block" ') + '</div>' +
+      '<div style="font-size:12px;color:#bbf7d0">班PCの絵の、光っている所に かざった</div>' +
+      '<div style="margin-top:6px;font-size:13px;color:#cbd5e1;word-break:keep-all;overflow-wrap:anywhere">いまの班PC：' + pcState().msg + '</div>' +
+      '<div style="margin-top:8px;font-size:13px;color:#bbf7d0">期間限定の ぶひん：' + xmasGot().length + ' / ' + XMAS_ORDER.length + '</div>' + xmasList(k) +
+      '<a href="index.html" style="display:inline-block;margin-top:10px;background:#0ea5e9;color:#fff;border-radius:10px;padding:6px 16px;text-decoration:none">📱 Tの端末で班PCを見る</a></div>';
+  }
+
+  // ---- 超難問の班（hub_config.js の hard: ['1組3班', '2組'] のように書く。'2組' はそのクラスの全部の班） ----
+  //   開いている画面も 30 秒ごとに hub_config.js を読み直す。変わったら、次の部屋（またはリセット）から反映
+  // この端末だけの超難問（先生用の teacher_hard.html で設定する）
+  function localHard() { try { var a = JSON.parse(localStorage.getItem('droneHardLocal') || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+  function hardList() { var h = (window.HUB_CONFIG || {}).hard; return (Array.isArray(h) ? h.map(function (x) { return String(x).trim(); }) : []).concat(localHard()); }
+  function isHard(g) {
+    g = String(g || team().group || '');
+    if (!g) return false;
+    var c = (g.match(/^(\d)組/) || [])[1];
+    return hardList().some(function (x) { return x === g || (c && (x === c + '組' || x === c + '組*')); });
+  }
+  (function pollConfig() {
+    var last = JSON.stringify(hardList()) + '|' + JSON.stringify((window.HUB_CONFIG || {}).xmas || {});
+    function check() {
+      var s = document.createElement('script');
+      s.src = 'hub_config.js?v=' + Date.now();
+      s.onload = s.onerror = function () {
+        s.remove();
+        var now = JSON.stringify(hardList()) + '|' + JSON.stringify((window.HUB_CONFIG || {}).xmas || {});
+        if (now !== last) { last = now; try { window.dispatchEvent(new Event('hubconfig')); } catch (e) { /* なし */ } }
+      };
+      (document.head || document.documentElement).appendChild(s);
+    }
+    try { setInterval(check, 30000); } catch (e) { /* なし */ }
+  })();
+  window.DroneHub = {
+    ITEMS: ITEMS, GEAR: GEAR, TYPE_ICON: TYPE_ICON, kindOf: kindOf, item: item, isCleared: isCleared, clear: clear, isOpen: isOpen,
+    part: part, parts: parts, nextPart: nextPart, ORDER: ORDER, pcSvg: pcSvg, pcState: pcState, partCard: partCard, pieceCard: partCard,
+    autoQuiz: autoQuiz, team: team, visible: visible, lockedGroup: lockedGroup, setGroup: setGroup,
+    XMAS_GEAR: XMAS_GEAR, XMAS_ORDER: XMAS_ORDER, xmasOn: xmasOn, xmasGot: xmasGot, xmasBox: xmasBox, xmasOpen: xmasOpen, xmasCard: xmasCard, xmasList: xmasList, xmasCan: xmasCan, xmasFrom: xmasFrom, xmasCanGet: xmasCanGet, isHard: isHard, hardList: hardList,
+    reset: function () { try { localStorage.removeItem(KEY); } catch (e) { /* なし */ } }
+  };
+})();
+
+/* ==== HUB END ==== */</script>
+<script>window.DroneHub && DroneHub.autoQuiz('dsn20');</script>
+</body></html>

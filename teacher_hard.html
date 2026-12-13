@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>超難問の設定（先生用）</title>
+<style>
+  :root { --bg: #f1f5f9; --card: #fff; --ink: #0f172a; --sub: #475569; --line: #cbd5e1; --acc: #7c3aed; --ok: #16a34a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 15px/1.7 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead, .note, p, li { word-break: keep-all; overflow-wrap: anywhere; }
+  .lead { color: var(--sub); margin: 0 0 16px; font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 17px; margin: 0 0 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 10px; }
+  label { font-weight: 700; }
+  select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  button { font: 800 15px system-ui, sans-serif; padding: 8px 18px; border-radius: 10px; border: 0; cursor: pointer; background: var(--acc); color: #fff; }
+  button.sub { background: #e2e8f0; color: var(--ink); }
+  .msg { margin-top: 8px; font-weight: 700; color: var(--ok); white-space: pre-wrap; min-height: 1.7em; }
+  .note { font-size: 13px; color: var(--sub); }
+  code, .code { font-family: ui-monospace, Consolas, "MS Gothic", monospace; }
+  code { background: #e2e8f0; padding: 0 5px; border-radius: 5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #ede9fe; border: 1.5px solid var(--acc); color: #4c1d95; border-radius: 999px; padding: 3px 6px 3px 12px; font-weight: 800; white-space: nowrap; }
+  .chip button { padding: 0 8px; font-size: 13px; border-radius: 999px; background: #fff; color: #4c1d95; border: 1px solid #c4b5fd; }
+  .none { color: var(--sub); font-size: 14px; }
+  .code { display: block; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 10px 14px; font-size: 15px; white-space: pre-wrap; word-break: break-all; }
+  .me { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 8px 12px; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔥 超難問の設定（先生用）</h1>
+  <p class="lead">指定した班は、問題の形・ブロックの数・機体の数はそのままで、手がかりの計算・謎・プログラムのまちがいが難しくなります。設定は次の部屋から反映されます（いま解いている部屋は変わりません）。</p>
+
+  <div class="card">
+    <h2>① この端末だけ</h2>
+    <p class="note">このページを、超難問にしたい班の端末（生徒が使っているブラウザ）で開いて設定します。ほかの端末には影響しません。</p>
+    <div class="me" id="meBox"></div>
+    <div class="row" style="margin-top:10px">
+      <label>クラス <select id="lCls"></select> 組</label>
+      <label>班 <select id="lHan"></select></label>
+      <button type="button" id="lAdd">🔥 超難問にする</button>
+    </div>
+    <div class="chips" id="lList"></div>
+    <div class="msg" id="lMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>② 全部の端末（hub_config.js）</h2>
+    <p class="note">クラス・班を選んで足していくと、hub_config.js に書く1行ができます。hub_config.js の <code>hard: [...]</code> の行を、この1行に置きかえて保存（公開）してください。開いている端末にも、30秒ほどで反映されます。</p>
+    <div class="row">
+      <label>クラス <select id="gCls"></select> 組</label>
+      <label>班 <select id="gHan"></select></label>
+      <button type="button" id="gAdd">＋ 足す</button>
+      <button type="button" class="sub" id="gLoad">いまの hub_config.js から読む</button>
+    </div>
+    <div class="chips" id="gList"></div>
+    <div style="margin-top:10px"><span class="code" id="gCode"></span></div>
+    <div class="row" style="margin-top:10px"><button type="button" id="gCopy">📋 1行をコピー</button><button type="button" class="sub" id="gClear">すべて消す</button></div>
+    <div class="msg" id="gMsg"></div>
+  </div>
+</main>
+<script src="hub_config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'droneHardLocal';
+  function opts(sel, han) {
+    var h = '';
+    if (han) { h += '<option value="">（クラス全部）</option>'; for (var i = 1; i <= 9; i++) h += '<option value="' + i + '">' + i + '班</option>'; h += '<option value="0">0班</option>'; }
+    else for (var c = 1; c <= 9; c++) h += '<option value="' + c + '">' + c + '</option>';
+    sel.innerHTML = h;
+  }
+  opts($('lCls')); opts($('lHan'), true); opts($('gCls')); opts($('gHan'), true);
+  var name = function (c, h) { return c + '組' + (h === '' ? '' : h + '班'); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function chips(el, list, onDel) {
+    el.innerHTML = list.length ? list.map(function (g, i) { return '<span class="chip">' + esc(g) + '<button type="button" data-i="' + i + '">やめる</button></span>'; }).join('') : '<span class="none">（なし）</span>';
+    Array.prototype.forEach.call(el.querySelectorAll('button'), function (b) { b.onclick = function () { onDel(+b.getAttribute('data-i')); }; });
+  }
+  // ① この端末だけ
+  function lGet() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+  function lSet(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
+  function me() {
+    var t = null; try { t = JSON.parse(localStorage.getItem('droneLessonTeam_set5') || 'null'); } catch (e) { /* なし */ }
+    var g = t && t.group ? String(t.group) : '';
+    $('meBox').textContent = g ? 'この端末の班：' + g : 'この端末には、まだ班が設定されていません（ドローンアプリの表紙で設定すると、ここに出ます）';
+    if (g) { var m = g.match(/^(\d)組(\d)班$/); if (m) { $('lCls').value = m[1]; $('lHan').value = m[2]; } }
+  }
+  function lDraw() { chips($('lList'), lGet(), function (i) { var a = lGet(), g = a[i]; a.splice(i, 1); lSet(a); lDraw(); $('lMsg').textContent = g + ' の超難問を、やめました（この端末）。'; }); }
+  $('lAdd').onclick = function () {
+    var g = name($('lCls').value, $('lHan').value), a = lGet();
+    if (a.indexOf(g) >= 0) { $('lMsg').textContent = g + ' は、もう超難問です。'; return; }
+    a.push(g); $('lMsg').textContent = lSet(a) ? g + ' を、超難問にしました（この端末）。' : '保存できませんでした（ブラウザの設定を確認してください）。';
+    lDraw();
+  };
+  me(); lDraw();
+  // ② 全部の端末
+  var G = [];
+  function gLine() { return 'hard: [' + G.map(function (g) { return "'" + g + "'"; }).join(', ') + '],'; }
+  function gDraw() { chips($('gList'), G, function (i) { G.splice(i, 1); gDraw(); }); $('gCode').textContent = gLine(); }
+  $('gAdd').onclick = function () { var g = name($('gCls').value, $('gHan').value); if (G.indexOf(g) < 0) G.push(g); gDraw(); $('gMsg').textContent = ''; };
+  $('gClear').onclick = function () { G = []; gDraw(); $('gMsg').textContent = '超難問をやめるときは、この1行（hard: []）で置きかえます。'; };
+  $('gLoad').onclick = function () {
+    var h = (window.HUB_CONFIG || {}).hard;
+    G = Array.isArray(h) ? h.map(function (x) { return String(x).trim(); }) : [];
+    gDraw(); $('gMsg').textContent = 'hub_config.js から読みました（' + G.length + ' 件）。';
+  };
+  $('gCopy').onclick = function () {
+    var t = gLine();
+    var done = function () { $('gMsg').textContent = 'コピーしました：' + t; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallback(); });
+    else fallback();
+    function fallback() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { $('gMsg').textContent = 'コピーできませんでした。上の1行を選んでコピーしてください。'; } ta.remove(); }
+  };
+  $('gLoad').onclick();
+})();
+</script>
+</body>
+</html>
