@@ -28,9 +28,9 @@
      例：hard: ['1組3班', '2組5班']　クラス全部の班なら '3組'。指定をやめるときは hard: []
      先生用ページ teacher_hard.html で、この1行を作れる。端末ごと（その端末だけ）の設定もできる
      開いている画面も30秒ごとにこのファイルを読み直す。次の部屋に入るとき（またはリセット）から反映
-   ■ クリスマス版（xmas）…配列・関数・応用（線形探索・二分探索・バブルソート・選択ソート）の各ステージを、それぞれ1度クリアした人が挑戦できる期間（月-日）。期間外は出ない */
+   ■ クリスマス版（xmas）…配列・関数・応用（線形探索・二分探索・バブルソート・選択ソート）・上級（10進数→2進数・ふるい）の各ステージを、それぞれ1度クリアした人が挑戦できる期間（月-日）。期間外は出ない */
 window.HUB_CONFIG = {
-  hard: ['1組5班', '2組0班',  '8組0班'],
+  hard: ['1組5班', '2組0班', '8組0班'],
   xmas: { from: '12-01', to: '12-25' },
   items: [
   // ---- Tのえほん（確認クイズで全問正解 → gives のぶひん） ----
@@ -56,6 +56,7 @@ window.HUB_CONFIG = {
   { id: 'cryptoEhon', kind: 'note', title: '暗号のえほん', sub: 'よみもの', file: 'angou-ehon.html', gives: 'sec' },
   { id: 'progEhon1', kind: 'note', title: 'プログラムのえほん1', sub: 'よみもの', file: 'programming-ehon-1.html', gives: 'cpu' },
   { id: 'progEhon2', kind: 'note', title: 'プログラムのえほん2', sub: 'よみもの', file: 'programming-ehon-2.html', gives: 'cpu' },
+  { id: 'progEhon3', kind: 'note', title: 'プログラムのえほん3', sub: 'よみもの', file: 'programming-ehon-3.html', gives: 'cpu' },
   // ---- Tのスキル（脱出ゲーム。部屋2までクリア → gives のケーブル。needs をクリアすると開く） ----
   { id: 'var',  kind: 'escape', title: '変数ステージ', sub: 'ドローン基地からの脱出', rooms: '倉庫 → 管制室',         file: 'drone_variable.html', ledger: 'var2',   gives: 'pwr' },
   { id: 'arr',  kind: 'escape', title: '配列ステージ', sub: '格納庫からの脱出',       rooms: '格納庫 → 発進ゲート',   file: 'drone_array.html',    ledger: 'array2', gives: 'hdmi', needs: ['var'] },
@@ -65,7 +66,7 @@ window.HUB_CONFIG = {
   { id: 'bub', kind: 'escape', title: '応用ステージ（バブルソート）', sub: '仕分け室の謎', rooms: '仕分け室 → 管制室', file: 'drone_bubble.html', ledger: 'bb2', gives: 'ssd', needs: ['bin'] },
   { id: 'sel', kind: 'escape', title: '応用ステージ（選択ソート）', sub: '選別室の謎', rooms: '選別室 → 発令所', file: 'drone_select.html', ledger: 'sl2', gives: 'kbd', needs: ['bub'] },
   { id: 'base2', kind: 'escape', title: '上級ステージ（10進数→2進数）', sub: '通信基地の謎', rooms: '変換室 → 通信室', file: 'drone_base2.html', ledger: 'bn2', gives: 'cam', needs: ['sel'] },
-  { id: 'sieve', kind: 'escape', title: '上級ステージ（エラトステネスのふるい）', sub: '暗号研究所の謎', rooms: '研究室 → 暗号室', file: 'drone_sieve.html', ledger: 'sv2', gives: 'hdd', needs: ['base2'] }
+  { id: 'sieve', kind: 'escape', title: '上級ステージ（素数を探せ）', sub: '暗号研究所の謎', rooms: '研究室 → 暗号室', file: 'drone_sieve.html', ledger: 'sv2', gives: 'hdd', needs: ['base2'] }
 ],
 
   // ぶひんが手に入る順（ハードウェア → ケーブル → プロトコル → ソフトウェア）

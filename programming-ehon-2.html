@@ -1119,6 +1119,7 @@ show(0);
     { id: 'cryptoEhon', kind: 'note', title: '暗号のえほん', sub: 'よみもの', file: 'angou-ehon.html', gives: 'sec' },
     { id: 'progEhon1', kind: 'note', title: 'プログラムのえほん1', sub: 'よみもの', file: 'programming-ehon-1.html', gives: 'cpu' },
     { id: 'progEhon2', kind: 'note', title: 'プログラムのえほん2', sub: 'よみもの', file: 'programming-ehon-2.html', gives: 'cpu' },
+    { id: 'progEhon3', kind: 'note', title: 'プログラムのえほん3', sub: 'よみもの', file: 'programming-ehon-3.html', gives: 'cpu' },
     // ---- Tのスキル（脱出ゲーム。部屋2までクリア → gives のケーブル。needs をクリアすると開く） ----
     { id: 'var',  kind: 'escape', title: '変数ステージ', sub: 'ドローン基地からの脱出', rooms: '倉庫 → 管制室',         file: 'drone_variable.html', ledger: 'var2',   gives: 'pwr' },
     { id: 'arr',  kind: 'escape', title: '配列ステージ', sub: '格納庫からの脱出',       rooms: '格納庫 → 発進ゲート',   file: 'drone_array.html',    ledger: 'array2', gives: 'hdmi', needs: ['var'] },
@@ -1128,7 +1129,7 @@ show(0);
     { id: 'bub', kind: 'escape', title: '応用ステージ（バブルソート）', sub: '仕分け室の謎', rooms: '仕分け室 → 管制室', file: 'drone_bubble.html', ledger: 'bb2', gives: 'ssd', needs: ['bin'] },
     { id: 'sel', kind: 'escape', title: '応用ステージ（選択ソート）', sub: '選別室の謎', rooms: '選別室 → 発令所', file: 'drone_select.html', ledger: 'sl2', gives: 'kbd', needs: ['bub'] },
     { id: 'base2', kind: 'escape', title: '上級ステージ（10進数→2進数）', sub: '通信基地の謎', rooms: '変換室 → 通信室', file: 'drone_base2.html', ledger: 'bn2', gives: 'cam', needs: ['sel'] },
-    { id: 'sieve', kind: 'escape', title: '上級ステージ（エラトステネスのふるい）', sub: '暗号研究所の謎', rooms: '研究室 → 暗号室', file: 'drone_sieve.html', ledger: 'sv2', gives: 'hdd', needs: ['base2'] }
+    { id: 'sieve', kind: 'escape', title: '上級ステージ（素数を探せ）', sub: '暗号研究所の謎', rooms: '研究室 → 暗号室', file: 'drone_sieve.html', ledger: 'sv2', gives: 'hdd', needs: ['base2'] }
   ];
   var CFG = window.HUB_CONFIG || {};
   var ITEMS = Array.isArray(CFG.items) && CFG.items.length ? CFG.items : DEF_ITEMS;
@@ -1409,8 +1410,9 @@ show(0);
     light:  { type: 'xmas', name: '本体のLEDイルミ', can: '本体のケースが、クリスマスの色に光るようになった' },
     kbdl:   { type: 'xmas', name: 'キーボードのイルミ', can: 'キーボードのキーが、赤と緑に光るようになった' },
     mousel: { type: 'xmas', name: 'マウスのイルミ', can: 'マウスが、金色に光るようになった' },
-    hat:    { type: 'xmas', name: 'サンタ帽', can: 'ディスプレイに、サンタ帽をかぶせた' },
-    tree:   { type: 'xmas', name: 'ミニツリー', can: '班PCの上に、小さなツリーをかざった' },
+    hat:    { type: 'xmas', name: 'サンタ帽', can: '本体の上に、サンタ帽をかざった' },
+    boots:  { type: 'xmas', name: 'サンタのくつ', can: '本体の上に、サンタのくつをかざった' },
+    tree:   { type: 'xmas', name: 'ミニツリー', can: '本体の上に、小さなツリーをかざった' },
     star:   { type: 'xmas', name: '星のステッカー', can: '本体に、金色の星のステッカーをはった' },
     stkt:   { type: 'xmas', name: 'ツリーのステッカー', can: '本体に、クリスマスツリーのステッカーをはった' },
     stks:   { type: 'xmas', name: '雪だるまのステッカー', can: 'ディスプレイのスタンドに、雪だるまのステッカーをはった' },
@@ -1421,11 +1423,12 @@ show(0);
     appM:   { type: 'xmas', name: 'ジングルベル演奏アプリ', can: 'キーボードで、ジングルベルを演奏できるようになった' },
     printer:{ type: 'xmas', name: 'プリンタ', can: '作ったものを、紙に印刷できるようになった' },
   };
-  var XMAS_ORDER = ['snow', 'kbdl', 'light', 'mousel', 'hat', 'tree', 'star', 'stkt', 'stks', 'bell', 'appS', 'appC', 'appM'];   // この順に出る（つける機器があるものの中で、いちばん前）
+  var XMAS_ORDER = ['light', 'kbdl', 'snow', 'tree', 'hat', 'boots', 'appS', 'appC'];   // この順に出る（つける機器があるものの中で、いちばん前）。クリスマス版は8ステージなので、プレゼントは8こ
   var XMAS_SVG = {
     snow:  '<rect x="26" y="28" width="158" height="96" rx="3" fill="#1e3a8a"/><path d="M26 106 Q60 96 100 104 T184 100 V124 H26 Z" fill="#f8fafc"/><g><polygon points="160,74 150,92 170,92" fill="#16a34a"/><polygon points="160,84 148,104 172,104" fill="#15803d"/><rect x="158" y="104" width="4" height="4" fill="#78350f"/><circle cx="160" cy="73" r="2.4" fill="#facc15"/></g><g fill="#fff"><circle cx="40" cy="40" r="2"/><circle cx="70" cy="60" r="1.5"/><circle cx="104" cy="36" r="2.2"/><circle cx="140" cy="54" r="1.6"/><circle cx="120" cy="88" r="1.4"/><circle cx="52" cy="84" r="1.6"/><circle cx="92" cy="72" r="2"/><circle cx="176" cy="44" r="1.5"/><circle cx="32" cy="64" r="1.4"/></g>',
-    hat:   '<path d="M20 22 Q40 -2 66 4 L62 22 Z" fill="#dc2626"/><rect x="14" y="16" width="54" height="9" rx="4.5" fill="#f8fafc"/><circle cx="68" cy="5" r="5" fill="#f8fafc"/>',
-    tree:  '<g><polygon points="289,2 280,12 298,12" fill="#16a34a"/><polygon points="289,7 277,19 301,19" fill="#15803d"/><rect x="287" y="19" width="4" height="3" fill="#78350f"/><circle cx="289" cy="2" r="2" fill="#facc15"/><circle cx="285" cy="15" r="1.2" fill="#f87171"/><circle cx="293" cy="11" r="1.2" fill="#60a5fa"/></g>',
+    hat:   '<g transform="translate(228 3) scale(.8)"><path d="M20 22 Q40 -2 66 4 L62 22 Z" fill="#dc2626"/><rect x="14" y="16" width="54" height="9" rx="4.5" fill="#f8fafc"/><circle cx="68" cy="5" r="5" fill="#f8fafc"/></g>',
+    boots: '<g transform="translate(165 1)"><path d="M146 8 h8 v7 h6 a3 3 0 0 1 0 6 h-14 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width=".8"/><rect x="145" y="5" width="10" height="4" rx="1.5" fill="#f8fafc"/><path d="M164 8 h8 v7 h6 a3 3 0 0 1 0 6 h-14 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width=".8"/><rect x="163" y="5" width="10" height="4" rx="1.5" fill="#f8fafc"/></g>',
+    tree:  '<g transform="translate(7 0)"><polygon points="289,2 280,12 298,12" fill="#16a34a"/><polygon points="289,7 277,19 301,19" fill="#15803d"/><rect x="287" y="19" width="4" height="3" fill="#78350f"/><circle cx="289" cy="2" r="2" fill="#facc15"/><circle cx="285" cy="15" r="1.2" fill="#f87171"/><circle cx="293" cy="11" r="1.2" fill="#60a5fa"/></g>',
     light: '<g><circle class="xmL" cx="244" cy="24" r="2.6" fill="#f87171"/><circle class="xmL xmL2" cx="257" cy="24" r="2.6" fill="#4ade80"/><circle class="xmL" cx="270" cy="24" r="2.6" fill="#facc15"/><circle class="xmL xmL2" cx="310" cy="24" r="2.6" fill="#60a5fa"/><circle class="xmL" cx="323" cy="24" r="2.6" fill="#f87171"/><circle class="xmL xmL2" cx="336" cy="24" r="2.6" fill="#4ade80"/><circle class="xmL" cx="339" cy="60" r="2.6" fill="#facc15"/><circle class="xmL xmL2" cx="339" cy="100" r="2.6" fill="#f87171"/><circle class="xmL" cx="339" cy="140" r="2.6" fill="#60a5fa"/><circle class="xmL xmL2" cx="339" cy="180" r="2.6" fill="#4ade80"/><circle class="xmL" cx="239" cy="80" r="2.6" fill="#f87171"/><circle class="xmL xmL2" cx="239" cy="130" r="2.6" fill="#facc15"/><circle class="xmL" cx="239" cy="180" r="2.6" fill="#4ade80"/></g>',
     kbdl:  '<g opacity=".85"><rect class="xmL" x="30" y="178" width="72" height="5" rx="1" fill="#ef4444"/><rect class="xmL xmL2" x="102" y="178" width="72" height="5" rx="1" fill="#22c55e"/><rect class="xmL xmL2" x="30" y="186" width="72" height="5" rx="1" fill="#22c55e"/><rect class="xmL" x="102" y="186" width="72" height="5" rx="1" fill="#ef4444"/><rect class="xmL" x="60" y="194" width="84" height="5" rx="1" fill="#facc15"/></g>',
     mousel:'<ellipse class="xmL" cx="204" cy="188" rx="13" ry="18" fill="none" stroke="#facc15" stroke-width="2.5"/>',
@@ -1440,7 +1443,7 @@ show(0);
   // できること（カードづくりアプリとプリンタは、そろうと印刷できる）
   function xmasCan(k) {
     var g = XMAS_GEAR[k], got = xmasGot();
-    if (k === 'appC') return pcState().print ? 'クリスマスカードを作って、プリンタで印刷できるようになった' : 'クリスマスカードを作れるようになった（プリンタ・USBケーブル・プリンタドライバがそろうと、印刷もできる）';
+    if (k === 'appC') return pcState().print ? 'クリスマスカードを作って、プリンタで ほんとうの紙に 印刷できるようになった' : 'クリスマスカードを作れるようになった（プリンタ・USBケーブル・プリンタドライバがそろうと、ほんとうの紙に印刷もできる）';
     return g ? g.can : '';
   }
   function xmasRange() { var x = (window.HUB_CONFIG || {}).xmas || {}; return { from: x.from || '12-01', to: x.to || '12-25' }; }
@@ -1452,27 +1455,27 @@ show(0);
   }
   function xmasRec(r) {
     if (!r.xmas || typeof r.xmas !== 'object') r.xmas = {}; if (!Array.isArray(r.xmas.got)) r.xmas.got = []; if (!r.xmas.box || typeof r.xmas.box !== 'object') r.xmas.box = {};
-    if (r.xmas.v !== 2) xmasRedo(r.xmas);
+    if (r.xmas.v !== 3) xmasRedo(r.xmas);   // 順番を変えたら、ここの数を1つ上げる（開けた箱の中身を、いまの順で配りなおす）
     return r.xmas;
   }
   // 順番を決める前（ランダムだったころ）に開けた箱の中身を、いまの順に入れかえる（1回だけ）
   //   ステージの順（配列 → 関数 → 線形探索 → 二分探索 → バブルソート → 選択ソート）、同じステージは開けた順
   function xmasRedo(x) {
-    var st = ['', 'fn|', 'ls|', 'bs|', 'bb|', 'sl|'], pre = /^(fn|ls|bs|bb|sl)\|/;
+    var st = ['', 'fn|', 'ls|', 'bs|', 'bb|', 'sl|', 'bn|', 'sv|'], pre = /^(fn|ls|bs|bb|sl|bn|sv)\|/;
     var keys = Object.keys(x.box).filter(function (k) { return x.box[k]; });
     var unit = function (k) { var m = k.match(pre); return m ? m[1] + '|' : ''; };
     keys.sort(function (a, b) { var d = st.indexOf(unit(a)) - st.indexOf(unit(b)); return d || (Number(a.split('|').pop()) || 0) - (Number(b.split('|').pop()) || 0); });
     var got = [];
     keys.forEach(function (k) { var ok = XMAS_ORDER.filter(function (g) { return got.indexOf(g) < 0 && xmasCanGet(g); }); var g = ok[0] || ''; x.box[k] = g; if (g) got.push(g); });
-    x.got = got; x.v = 2;
+    x.got = got; x.v = 3;
     try { var r = read(KEY) || {}; r.xmas = x; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* なし */ }
   }
-  function xmasGot() { return xmasRec(rec()).got.filter(function (k) { return XMAS_GEAR[k]; }); }
+  function xmasGot() { return xmasRec(rec()).got.filter(function (k) { return XMAS_GEAR[k] && XMAS_ORDER.indexOf(k) >= 0; }); }
   // プレゼント箱（key ごとに1つ）。まだ開けていなければ undefined、開けたら出たぶひん（全部そろっていたら ''）
   function xmasBox(key) { return xmasRec(rec()).box[key]; }
   // 期間限定のぶひんは、つける先の機器（ふつうのぶひん）を持っているときだけ出る
-  var XMAS_NEED = { light: ['case'], tree: ['case'], star: ['case'], stkt: ['case'], kbdl: ['kbd'], mousel: ['mouse'],
-    hat: ['disp'], stks: ['disp'], snow: ['disp', 'os'], bell: ['os'], appS: ['os'], appC: ['os'], appM: ['os'] };
+  var XMAS_NEED = { light: ['case'], tree: ['case'], boots: ['case'], star: ['case'], stkt: ['case'], kbdl: ['kbd'], mousel: ['mouse'],
+    hat: ['case'], stks: ['disp'], snow: ['disp', 'os'], bell: ['os'], appS: ['os'], appC: ['os'], appM: ['os'] };
   function xmasCanGet(k) { var own = owned(); return (XMAS_NEED[k] || []).every(function (n) { return own[n]; }); }
   function xmasNeedTxt(k) { var own = owned(); return (XMAS_NEED[k] || []).filter(function (n) { return !own[n]; }).map(function (n) { return GEAR[n].name.replace(/（.*）/, ''); }).join('・'); }
   // プレゼント箱を開ける。出せるぶひんがまだないとき（つける機器がない）は、開けずに null
@@ -1483,14 +1486,14 @@ show(0);
     var ok = rest.filter(xmasCanGet);
     if (rest.length && !ok.length) return null;
     var k = ok.length ? ok[0] : '';
-    x.box[key] = k; if (k) x.got.push(k); x.v = 2;
+    x.box[key] = k; if (k) x.got.push(k); x.v = 3;
     save(r);
     return k;
   }
   // そのステージ（'array' か 'fn'）のプレゼント箱から出たぶひん
   function xmasFrom(unit) {
     var box = xmasRec(rec()).box;
-    var pre = /^(fn|ls|bs|bb|sl)\|/;
+    var pre = /^(fn|ls|bs|bb|sl|bn|sv)\|/;
     return Object.keys(box).filter(function (k) { return unit === 'array' ? !pre.test(k) : k.indexOf(unit + '|') === 0; }).map(function (k) { return box[k]; }).filter(function (k) { return XMAS_GEAR[k]; });
   }
   function xmasSvg(hi) {
