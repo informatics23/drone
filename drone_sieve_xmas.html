@@ -5395,7 +5395,12 @@ return $.__chunk_javascript;
     var unit = function (k) { var m = k.match(pre); return m ? m[1] + '|' : ''; };
     keys.sort(function (a, b) { var d = st.indexOf(unit(a)) - st.indexOf(unit(b)); return d || (Number(a.split('|').pop()) || 0) - (Number(b.split('|').pop()) || 0); });
     var got = [];
-    keys.forEach(function (k) { var ok = XMAS_ORDER.filter(function (g) { return got.indexOf(g) < 0 && xmasCanGet(g); }); var g = ok[0] || ''; x.box[k] = g; if (g) got.push(g); });
+    keys.forEach(function (k) {
+      var rest = XMAS_ORDER.filter(function (g) { return got.indexOf(g) < 0; }), ok = rest.filter(xmasCanGet);
+      if (ok.length) { x.box[k] = ok[0]; got.push(ok[0]); }
+      else if (rest.length) delete x.box[k];   // つける機器がまだないので、箱は開けていないことにもどす（機器がそろったら開けられる）
+      else x.box[k] = '';
+    });
     x.got = got; x.v = 3;
     try { var r = read(KEY) || {}; r.xmas = x; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* なし */ }
   }
@@ -5732,7 +5737,7 @@ window.DroneQR = (function () {
         <span id="coverCardMsg">「📂 続きから」で、ダウンロードフォルダの いちばん新しい「ポイント情報」を選ぶと、ポイント・クリア・組んだプログラムがもどって続きから始められます。<br>はじめての人は、読み込まなくてOK</span></div>
       <button id="coverStart" type="button" onclick="startTeam()">はじめる</button>
       <div style="text-align:center;margin-top:8px"><button id="coverRestart" type="button" onclick="restartStage()" style="font:800 14px system-ui,-apple-system,'Hiragino Sans',sans-serif;padding:6px 16px;border-radius:999px;border:1px solid #64748b;background:transparent;color:#cbd5e1;cursor:pointer">🔁 このステージを最初から始める<small style="display:block;font-weight:600;font-size:11px;color:#94a3b8">ポイントはそのまま</small></button></div>
-      <div id="appVer" style="margin-top:6px;font-size:11px;color:#64748b;text-align:center">版 2026-12-16（v122）</div>
+      <div id="appVer" style="margin-top:6px;font-size:11px;color:#64748b;text-align:center">版 2026-12-17（v123）</div>
       <!-- 記録を消すボタンは隠しておく（先生用：入力欄の外で r e s e t と打つ） -->
     </div>
   </div>
@@ -9170,9 +9175,53 @@ window.DroneQR = (function () {
       });
       return n;
     }
+    // 🎄 クリスマス版の記録も、ふつうの版の保存データにのせる（クリスマス版の部屋の記録と、プレゼント箱の中身）
+    const XM_KEYS = { array: '_xmas', fn: '_xmasfn', ls: '_xmasls', bs: '_xmasbs', bb: '_xmasbb', sl: '_xmassl', bn: '_xmasbn', sv: '_xmassv' };
+    function xmasPack() {
+      if (window.XMAS || !team.group) return null;
+      const out = { t: {} }; let any = false;
+      Object.entries(XM_KEYS).forEach(([u, s]) => {
+        try {
+          const t = JSON.parse(localStorage.getItem('droneLessonTeam' + s) || 'null');
+          if (t && t.group === team.group && t.me === team.me) { const c = Object.assign({}, t); delete c.data; out.t[u] = c; any = true; }   // 問題（data）は班から作り直せるので、のせない
+        } catch (e) { /* なし */ }
+      });
+      try {
+        const r = JSON.parse(localStorage.getItem('droneHub_v1') || 'null');
+        if (r && r.xmas && r.xmas.box && Object.keys(r.xmas.box).length) { out.b = r.xmas.box; any = true; }
+      } catch (e) { /* なし */ }
+      return any ? out : null;
+    }
+    // 読み込んだ保存データに、クリスマス版の記録があれば、この端末にもどす（自分のファイルだけ。この端末のほうが進んでいれば、そのまま）
+    function xmasUnpack(c) {
+      if (window.XMAS || !c || !c.xm || !c.g || c.g !== team.group || c.m !== team.me) return 0;
+      let n = 0;
+      Object.entries(c.xm.t || {}).forEach(([u, t]) => {
+        const s = XM_KEYS[u]; if (!s || !t || t.group !== c.g) return;
+        const k = 'droneLessonTeam' + s;
+        let cur = null; try { cur = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { /* なし */ }
+        if (cur && cur.group === c.g) {
+          const a = [cur.xn || 0, (cur.steps || {})[u] || 0], b = [t.xn || 0, (t.steps || {})[u] || 0];
+          if (a[0] > b[0] || (a[0] === b[0] && a[1] >= b[1])) return;
+        }
+        try { localStorage.setItem(k, JSON.stringify(t)); n++; } catch (e) { /* なし */ }
+      });
+      if (c.xm.b && typeof c.xm.b === 'object') {
+        try {
+          const r = JSON.parse(localStorage.getItem('droneHub_v1') || 'null') || {};
+          if (!r.xmas || typeof r.xmas !== 'object') r.xmas = { got: [], box: {} };
+          if (!r.xmas.box || typeof r.xmas.box !== 'object') r.xmas.box = {};
+          let add = 0;
+          Object.keys(c.xm.b).forEach((k) => { if (!(k in r.xmas.box) && typeof c.xm.b[k] === 'string') { r.xmas.box[k] = c.xm.b[k]; add++; } });
+          if (add) { r.xmas.v = 0; localStorage.setItem('droneHub_v1', JSON.stringify(r)); n += add; }   // v を0に：次に開いたとき、いまの順で中身を配りなおす
+        } catch (e) { /* なし */ }
+      }
+      return n;
+    }
     function pointCode(full) {
       const o = { g: team.group || '', n: team.names, m: team.me, l: team.ledger || {}, r: team.round || 0, p: PROBLEM_SET, s: Object.keys(Object.assign({}, team.seen || {}, hasMe() ? { [team.me]: 1 } : {})).map(Number), x: manualKeys().map((k) => k.slice(7)), h: hubOrderNow(), t: Date.now() };
       if (full) Object.assign(o, progRecord());
+      if (full) { const xm = xmasPack(); if (xm) o.xm = xm; }
       const body = JSON.stringify(o);
       const enc = b64e(body);
       return `DRONE-PT:${enc}.${cardSign(enc)}`;
@@ -9270,6 +9319,7 @@ window.DroneQR = (function () {
           const L = ledgerOf(Number(k));
           Object.entries(row || {}).forEach(([u, p]) => { L[u] = Math.max(L[u] || 0, Number(p) || 0); });
         });
+        if (xmasUnpack(c)) msgs.push('🎄 クリスマス版の記録ももどしました');
         msgs.push(c.m >= 0 && c.m <= 3 ? `${c.n[c.m] || (['赤', '青', '白', '黄'][c.m] + 'の機体')} のポイントを読み込みました` : `${c.g || '班'} のまとめ（先生）を読み込みました`);
       }
       // はじめての端末で、班員の画像もまとめて読み込んだときは、「自分」はえらび直してもらう
