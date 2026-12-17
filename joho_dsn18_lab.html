@@ -1295,7 +1295,12 @@ show((location.hash||'').slice(1));
     var unit = function (k) { var m = k.match(pre); return m ? m[1] + '|' : ''; };
     keys.sort(function (a, b) { var d = st.indexOf(unit(a)) - st.indexOf(unit(b)); return d || (Number(a.split('|').pop()) || 0) - (Number(b.split('|').pop()) || 0); });
     var got = [];
-    keys.forEach(function (k) { var ok = XMAS_ORDER.filter(function (g) { return got.indexOf(g) < 0 && xmasCanGet(g); }); var g = ok[0] || ''; x.box[k] = g; if (g) got.push(g); });
+    keys.forEach(function (k) {
+      var rest = XMAS_ORDER.filter(function (g) { return got.indexOf(g) < 0; }), ok = rest.filter(xmasCanGet);
+      if (ok.length) { x.box[k] = ok[0]; got.push(ok[0]); }
+      else if (rest.length) delete x.box[k];   // つける機器がまだないので、箱は開けていないことにもどす（機器がそろったら開けられる）
+      else x.box[k] = '';
+    });
     x.got = got; x.v = 3;
     try { var r = read(KEY) || {}; r.xmas = x; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* なし */ }
   }
