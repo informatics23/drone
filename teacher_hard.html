@@ -74,7 +74,7 @@
   function opts(sel, han) {
     var h = '';
     if (han) { h += '<option value="">（クラス全部）</option>'; for (var i = 1; i <= 9; i++) h += '<option value="' + i + '">' + i + '班</option>'; h += '<option value="0">0班</option>'; }
-    else for (var c = 1; c <= 9; c++) h += '<option value="' + c + '">' + c + '</option>';
+    else for (var c = 1; c <= 9; c++) h += '<option value="' + c + '">' + c + '</option>' + (c === 9 ? '<option value="0">0</option>' : '');
     sel.innerHTML = h;
   }
   opts($('lCls')); opts($('lHan'), true); opts($('gCls')); opts($('gHan'), true);

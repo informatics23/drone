@@ -1310,7 +1310,8 @@ show((location.hash||'').slice(1));
   }
   function isOpen(id) {
     var it = item(id); if (!it || !it.file) return false;
-    return (it.needs || []).every(isCleared);
+    if (sampleWait()) return false;
+    return sampleOn() || (it.needs || []).every(isCleared);
   }
   function kindOf(id) { var p = part(id); return p && p.type === 'cable' ? 'cable' : 'part'; }
   // 手に入ったもの（手に入れた順）
@@ -1338,6 +1339,7 @@ show((location.hash||'').slice(1));
   }
   // クラスごとの表示（hub_config.js の show）。書いていないクラスは default、それもなければ全部
   function visible(id) {
+    if (sampleOn()) return true;
     var c = team().cls, list = (c && SHOW[c]) || SHOW['default'];
     if (!list || list === 'all') return true;
     return list.indexOf(id) >= 0;
@@ -1395,12 +1397,12 @@ show((location.hash||'').slice(1));
       var has = !!own[k];
       return '<g class="' + (has ? 'pcHas' : 'pcGhost') + (k === hi ? ' pcHi' : '') + '">' + PART_SVG[k] + '</g>';
     }).join('');
-    return '<svg class="' + (cls || 'pcSvg') + '" viewBox="0 0 360 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="班PCの完成状況">' +
+    return '<svg class="' + (cls || 'pcSvg') + '" viewBox="' + (nyGot().length ? '0 -8 360 266' : '0 0 360 258') + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="班PCの完成状況">' +
       '<style>.pcGhost *{fill:none!important;stroke:#64748b!important;stroke-width:1.3!important;stroke-dasharray:4 3}.pcGhost{opacity:.55}.pcGhost text{fill:#64748b!important;stroke:none!important}' +
       '.xmL{animation:xmL 1.6s steps(2) infinite}.xmL2{animation-delay:.8s}@keyframes xmL{50%{opacity:.25}}' +
       '.pcHi{animation:pcHi 1.2s ease-in-out infinite}.pcHi path{stroke-width:5!important}@keyframes pcHi{0%,100%{filter:drop-shadow(0 0 0 #facc15)}50%{filter:drop-shadow(0 0 6px #facc15)}}' +
       '@media (prefers-reduced-motion:reduce){.pcHi{animation:none;filter:drop-shadow(0 0 4px #facc15)}}</style>' +
-      OUTLETS + g + xmasSvg(hi) + (own.disp && !st.post ? '<text x="105" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">本体の電源が入っていない</text>' : own.disp && !own.hdmi ? '<text x="105" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">信号がありません（HDMI）</text>' : '') +
+      OUTLETS + g + nySvg(hi, true) + xmasSvg(hi) + nySvg(hi) + (own.disp && !st.post ? '<text x="105" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">本体の電源が入っていない</text>' : own.disp && !own.hdmi ? '<text x="105" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">信号がありません（HDMI）</text>' : '') +
       (own.disp && own.hdmi && st.post && !st.boot ? '<text x="34" y="46" font-size="9" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">No bootable device.</text><text x="34" y="60" font-size="9" fill="#fff" font-family="ui-monospace,Consolas,monospace">Insert boot disk_</text>' : '') +
       (st.shown ? '<g font-family="system-ui,sans-serif"><text x="105" y="80" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">' + (st.usable ? '班PC Ready!' : 'Hello!') + '</text><g fill="#e0f2fe" opacity=".85"><rect x="34" y="34" width="14" height="12" rx="2"/><rect x="34" y="52" width="14" height="12" rx="2"/><rect x="34" y="70" width="14" height="12" rx="2"/></g><rect x="26" y="114" width="158" height="10" fill="#0369a1"/></g>' : '') +
       (st.power && own.board ? '<circle cx="330" cy="30" r="3" fill="' + (st.post ? '#4ade80' : '#f59e0b') + '"/>' : '') + (st.shown && st.web ? '<text x="180" y="121" text-anchor="end" font-size="9" fill="#fff" font-family="system-ui,sans-serif">🌐</text>' : '') + (st.shown ? '<text x="30" y="121" font-size="7" fill="#fff" font-family="system-ui,sans-serif">' + (st.fast ? 'SSD' : 'HDD') + '</text>' : '') +
@@ -1474,7 +1476,7 @@ show((location.hash||'').slice(1));
     stks:   { type: 'xmas', name: '雪だるまのステッカー', can: 'ディスプレイのスタンドに、雪だるまのステッカーをはった' },
     snow:   { type: 'xmas', name: '雪の壁紙', can: '画面の背景に、雪がふるようになった' },
     bell:   { type: 'xmas', name: 'ベルの通知音', can: '知らせが来ると、ベルが鳴るようになった' },
-    appS:   { type: 'xmas', name: 'サンタ追跡アプリ', can: 'サンタが今どこを飛んでいるか、地図で見られるようになった' },
+    appS:   { type: 'xmas', name: 'サンタ追跡アプリ', can: 'サンタが今どこを飛んでいるか、地図の x と y で さがせるようになった' },
     appC:   { type: 'xmas', name: 'カードづくりアプリ', can: 'クリスマスカードを作れるようになった' },
     appM:   { type: 'xmas', name: 'ジングルベル演奏アプリ', can: 'キーボードで、ジングルベルを演奏できるようになった' },
     printer:{ type: 'xmas', name: 'プリンタ', can: '作ったものを、紙に印刷できるようになった' },
@@ -1558,7 +1560,7 @@ show((location.hash||'').slice(1));
     return Object.keys(box).filter(function (k) { return unit === 'array' ? !pre.test(k) : k.indexOf(unit + '|') === 0; }).map(function (k) { return box[k]; }).filter(function (k) { return XMAS_GEAR[k]; });
   }
   function xmasSvg(hi) {
-    return xmasGot().map(function (k) { return '<g class="pcXmas' + (k === hi ? ' pcHi' : '') + '"><title>' + XMAS_GEAR[k].name + '</title>' + XMAS_SVG[k] + '</g>'; }).join('');
+    return xmasGot().filter(function (k) { return !xmasAway(k); }).map(function (k) { return '<g class="pcXmas' + (k === hi ? ' pcHi' : '') + '"><title>' + XMAS_GEAR[k].name + '</title>' + XMAS_SVG[k] + '</g>'; }).join('');
   }
   // 期間限定のぶひんの一覧（持っているものに ✓。hi は、いま手に入れたもの）
   function xmasList(hi) {
@@ -1583,6 +1585,172 @@ show((location.hash||'').slice(1));
       '<a href="index.html" style="display:inline-block;margin-top:10px;background:#0ea5e9;color:#fff;border-radius:10px;padding:6px 16px;text-decoration:none">📱 Tの端末で班PCを見る</a></div>';
   }
 
+  // ---- 期間限定（お正月）のぶひん：お正月版を脱出すると、福袋から1つ出る。しくみは、上のクリスマスと同じ（記録は別） ----
+  //   hub_config.js の ny: { from: '12-26', to: '01-15' } で期間を決める（月-日。年をまたいでよい）。URL に ?ny=on をつけると、期間外でも確かめられる
+  var NY_GEAR = {
+    kado:   { type: 'ny', name: '門松', can: '本体の上に、門松をかざった', need: ['case'] },
+    mochi:  { type: 'ny', name: '鏡もち', can: '本体の上に、鏡もちをかざった', need: ['case'] },
+    daruma: { type: 'ny', name: 'だるま', can: '本体の上に、だるまをかざった', need: ['case'] },
+    shime:  { type: 'ny', name: 'しめ飾り', can: '本体の前に、しめ飾りをかけた', need: ['case'] },
+    fuji:   { type: 'ny', name: '一富士二鷹三茄子の壁紙', can: '画面の背景が、縁起のよい初夢（富士山・鷹・なす）になった', need: ['disp', 'os'] },
+    omi:    { type: 'ny', name: 'おみくじアプリ', can: '乱数で おみくじを引けるようになった', need: ['os'] },
+    nenga:  { type: 'ny', name: '年賀状アプリ', can: '年賀状を作れるようになった', need: ['os'] },
+    shishi: { type: 'ny', name: '獅子舞をさがせ！', can: '町の家にかくれた獅子舞を、できるだけ少ない回数でさがすゲームで、遊べるようになった', need: ['os'] },
+    karuta: { type: 'ny', name: '情報かるたアプリ', can: 'プログラミングの言葉の かるたで、遊べるようになった', need: ['os'] }
+  };
+  var NY_ORDER = ['kado', 'mochi', 'daruma', 'shime', 'fuji', 'omi', 'nenga', 'shishi'];   // この順に出る（つける機器があるものの中で、いちばん前）。お正月版は8ステージなので8こ（karuta は、復習ステージ用にとってある）
+  // 一富士二鷹三茄子（班PCの絵と、「班PCを使ってみる」の壁紙で使う。鷹と なす は、まん中が原点）
+  var NY_ART = {
+    shishi: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACUCAMAAABGFyDbAAAAkFBMVEXCFRsAAAABAAC8Ehj+1wDpaWj8+/vnpAGpsrvkCQywucK1CxDcbgz+6wBcCQwBAADCFBoAAAC9EhissrjDFRp8AAD6+/y5wsq9Ehj+1gB/f39dX2DlnZ+vuMH6egD/sgCmr7istb2vucLTPkKttM64wspsCg4AAP98g4l///+cZGau5eU6PUAA//93foR/v79IuhS9AAAAMHRSTlP+AP3+/v///vkQ/RX+Ev1jXaNYGaICA/6qWQL//6cCA2SdVP8dlacB/gL/Bv0B7wTJaGQ5AAAN5klEQVR4Xt1cB3vbOBIFxMgSBBdafRU5Z6dsvfL//919A0xDIQVR9l2+nWwcmfXxTR9Qa+xEOe3/2Oz31trwY/P19fvb2+vrV7jaKfzYn06nsG+KmCknIRZr7X9Of1j719eX1XK5CvLystnYzeZEeCbimgQLSNgECUS9HQKiAOxwWL3AVty/t/vvv0148gmwTn9Zu3kJKF5eN5vlYbUEroiv5WH19vr2tgR5eQOt/ut6XFfA2v+2B5pOAGoJBAGw5RJARVgJOqLv5XUDp+z3p2sU2ghrf0JrOe3t9wAqkANAENHq7u5wB8QhwIAxaPXtZDfRxDab4A0N0gYrXG2z2XzfWLtZHQIaogjQHe5YVrKLLe57ONkGm2uTNlh2v//x4wWM5eVruC3ePGBbLgUUSHRJMrflcnVYvsK5b8sfP0IAaZA2WK/Lf3/GCIA6Qn4CaSmquzvAitsi7tXqsFrC39+Xr20RowXW09MM5J/xDoBLKe2SRFdYLpeH38NVZg1c2QZYT8/xcrNZIAxMmrhoEkS1WtJlZs9PF6FdYEswBVzI1hVkBZUGVX5mWLPZ7MmOQxuDFXWn5DPepIkllmhqhwTWbDZ7HiNtCBbaUwFrikRy82eMpA1IHVaqO5bPU0CR1GABaVVgFViF7j4UVh1ZDmsYE5j8LWzltpV4QK7NBNaA7liutPVUxmAVZqZgPXOAGpKPhJUqk2A9j2oP5RYd3kk4HRaOGRFWC6YbTevukhZRomMGWG2obiOrjS7KmVfAuskPQS4YPUoIZO2wUlTn8935fJ7Pz/P5fP7NmLk5n803+CXK+RyQnO/ujGShEasSCbEi2lbL8eEu57OZz+fGmK6Dv0GMCf91JkjYHnazzOdmHlD+2XIfsa0W4/oT0RAKBjEiEWKEHyA/XsalTL4BF7PBEu6UsFIIchkZjT8v4cIMSXHrgjM+RkWxmuLnqCwNTeuOtRw3xqcY54vzNkf50cSjrhwtB1UZKBAo8FkBC0ByCsf4kmpCJZ9BYI8ZB3Q3IVAJUSMUpTJMmC5x0gqimhWTu6Pyxi2ebbwinTGPVU0mRURW2DwX+TqjKsHDVpWrKtVtxRdyYHkBXZaBT6zM56eACdWR3Jp+o428M1pdAkufKA/yKzrZ8+y5qLZGG7KddSrmiCXl0ZIIVE6Jcaowd7Vh68a6spHOx9mjioQcuQMT6Irk+CoCxI+FA1LgEunGcA3D2tl1YbqJ92PkxgxEx7J6c2gZ0s54uxskbBCWs2zdQM/jY9d1s9lj+BP9IMbHFFaCJWj1MZ4wm83CJRTN2xEtjsB6ghBTd+bZLEZYTnacXZIIWo3pjyjd4wRYl7oNAEaoiAPUKvvApcT8PJtVnFBVEJk0Vqsh0yRaDL8SrEuoUKqddU2JFzsgkshXdE2dyWPivFQsJOVoJhVYrZebQV3BZKVZGZyk+TqVfr+E1Xy1YPdZDaEC3RXXKXEVsBrtKgppUVIl1swNBZ+WwicLWFc8ZICljVzXGtew9d6wZkWq4Qr2KliFFm9jC4xLdUC63Gi3eJDRiU1rbyaCIZXihOTuq8h6d1jcFlIaYi1eZaPvzlascjBQUGMIyrwO1sVw2hziQUI8RVxk/Zh9rrKtyyZ/DaxHoSqrvoy5CleRF2+J8lB1iU1RT8R1YDtfZba+atKcCLZERXksNUQrsEoNUasgGmotaYlqsKS3vozsuZKoBzufJ9UvYsFLNa+uSBMJI520laCpEgrUpVzvwmUH11eGW4xfdYFXtFZcaAW6ZNzGwy+MrJUWSCLKr9e3GHYrZQEXnZRr6NLBvjWmKGRfNFFRkrDZD/Y+Q2x5u9WjmLKtx7heYorAVGGPwSN6KtbV8eyj841LUc663c575zK2uDtjDgPUAVSRMjpHd5cY6SLCtfXOOVvpYxO2nLNMq1f3V62wgqUnuFUhB9D49LCiWxNZzjuX9LICK2J21nvfb/v+KLBye0cZYYpEj5Rk6It5yhizPa6dtwxONEqw3M56693RiEkNwYGM3ACJbQw1Rn4jxQaXQUezdt7vrN8RsggLfnPbbTZTHMLVjirGCzJ6+qgUqXV6VPYfYDkAheA5yen4kMfNq+SbnpJQCaTuJrZ33K4jRQGWZ1BKSt+jTVdh0k4pdT7rD6d0khzW0elMsHIKnQPjsiQ6XI8qxFe5Bls8t+K6ljwGFzDW2TUGP9Ww182qu8qqEonDcT1HytpwnGx2xngYYjmOUFRfkueUiXASU5SQMIrxLJZnhjHyK5TeOmNdwm9MEeowzhnGdFP0J5JYbspbKlu3M75nr+CRaO6OmNVyVCMRDJ6meAiKU1kvjjxyfjemt4YiA8c2NVNOPbNAFbRdVWx8sAKX1A8qialCh0y6tyaSlQ/yMlqD5HfBgyqapcaspBdtRHOgWieOmQ5hpTFA51Z27Pwe3+geJS46qVSjMikVjNBo4vgOGOoNp2TFGnqF5qzUyLfBmw/DmieJR4UhdH9a/egNBS1ckSu1h/5bN+CacmOpVa/GdDpMYKn7dp3pTZ+oLFpxovpBy8YrDdjWAGB97WDUbCWyTGK6tTlmYTPvj6PeqyGr7gmxbBgoXRMYKS7teL3xFDCScl1NO9BKrwylZq7ePlAhVWL3YNnUGeMirIROxI05CNm6FtaA5BZct+XOG6/Ws9hRlWMMhfhpIpaU+yFyE03GGx+qZMIhCTFrXm/Mh2m+pjUspRcMYxHtkWAJuYopWZ2AC0yjpyhvxNNVERDxsUbX1kjnhcM8PBpFprTvgEvafJ1H6BfRq4d6K5amZOHRlsjQWcZb1TahQl7VVpxuNF+dtwaaMOKkTFMC63Y9ygOrkB4NGwHgjt7ujAsL5UKXmq1LBCYFwwtRbcxUigcOQ5KvRW/MSBcaM6jluWPFo+iQJFGlRkmcF3En34AKS2K1LpeVYdF911DLW+eQLmViGNqlStU9B2ZJzPb8FhCeTwSIy9SlaLJIY4AKGrIdtD7KiLCSj5WDlEKKIAodtapDPUvi9COiGtjObEP/GtvXXlI5HqNeOZKRFC0XsrumI8lKCNcsizYwjNIWZWHQjkHPD7Dczq0zm1BUhY8UMUoqK+9CDWgtAZMCZl80PQyzZKTL4yx8JimxObyiTog9dKgkuQkj2iqYJv0IfF3aG6BB66pgeet7HpaSGbFhpZanbYbKnkolIDrVGPHaYnZazWtCxfMtmEdoXDpVkwXx6g7vVIsrozatXjGhKUjxzNttj+MaPZffgaU512/7dW/uF4vF4n6xuAdZfAr/Lhb3Jv4DP8OeuBkPpE3wq5JwRHo4HIpbFov7bd/3vetBeZ4HlXp2Gq0NsH6qSrhZfden8Z1h78CZD3hTt1PT03QA7px39ot/mApr6NaRvfpVH5zxzglRQy+zPNhf3hvWGJcP9ks5nK8sFzzYyWwNafh9YE1ma9TwhpRoybqUVNj6xyRYkx2iVYk3wJqmxI9kazR6jNvW/w3WaIBohPUBAeInhfUeAWLc5KcE8v8BrFFn+8i49ZPa1g1xa0p90RpOv0zPidNgtcWtG1L1FH9oj1uTK4i/Fay2emuayY8F8rG4ZWqm9X6FzWVYg7V8m8l/AFtj5UVrgPhbhdMPr7d+2rj17i3GuxQ2DmCFDh01Ezr6T7Gph94e3W4RPoQtYQ92/rGFhtBKbX84lbQc/r2H3bGjfXBtnvjF/rK4zyZjMu3JpmfJwEimhPkgKZvaqKnYojH5hJdIysVumr4FvLQ8K7NoWtClr0zxqAuPwfNoeVV94av3l14rA/EwgdPL7TKnUvMjWYAj+tSYVQbcMrTm0Tu+XKmnX/AO14WviNBLJBqCmtflX2ujiS9P6mjKq9ESc3E4rcaHcQ0DZoD517aKrhqnu5X70+A5sZtkRqmn71HpmhSZWsvgPx60DUPv4Wbf+TUP+KrjvWJSmgxG6eWebI6J5shDRaaNlwyNT18NzF5ZtJ6moertJFKiRpCJfqFHzC79yPqLuqShcTxoyy8IVuZbsHBAa56afnx6tWqDUMtlGFqLyAfytPqQXIqeFFanU/NKhpTihPHsZE2SlyeUEjgMFMJGJ97Apk+mQE8Fe7Z6RJkqEVYz+HFk2Ywh4ro141MrHglAXvbgUbl84oXLfGUmfStWsxVg8dOVDKB7Ku8TTvRpKsBhDOMlhnwZQpx1DNZawSpw8RIVxh/lb+whyv7EpoukVEYf060To8/ZYm3oGyRbybTUUon2W73chb9QRtL2rmNsoHcYlpMX8orkIt6IetHpltyLQgl5AosKrHnko0WvNNKnnuhwSa4ID3IjVgmvlhLkcpVOeW/FUvm8cCIv91Tm8rCcrleSM3y5m5b2l1QwvAqqV9kSEUc5puknfTEdv0qdE81BLHX59A65CvPF18ozqLDSp2E+gyUvAqX2oFcPKe9nzy2pTx4jWUGUpfP8eTogK0nW2ZoPhYiMsGT9L71/uJvUMRUdDVoqnhtKmxRVXtjQN+JllZaVIbmDLkdckDOhjnUgHxVyVMiIo4UNFKdQ2sjVdGKsMyHBSTJpknUGhUIgfCfjQnUKb14nmohWXi8LkTd8C4AO1ZtruUItxYb9W/naA0u55rOzjt4nHrcKvZefZDhAlRKPlQXq8aUob62L6+lys6OUDbw5vLG6rRRWxf+epU5g13XHbQ93a1pPtKERge/6OA9/4INbe++dXzvfO/i7BteBPbDVu/W6h4Ocdz3858PxDrbBgQ7O7V3fw+XWa9jQw6Hx+zS1fsz+F3sA+04y5gcyAAAAAElFTkSuQmCC',   // 獅子舞（いらすとや）
+    fuji: '<path d="M26 118 C66 114 84 97 96 88 H114 C126 97 144 114 184 118 V124 H26 Z" fill="#2b4c8c"/><path d="M83 98 Q91 91 96 88 H114 Q119 91 127 98 L119 95 L113 101 L105 94 L98 101 L91 95 Z" fill="#fff"/>',
+    taka: '<path d="M-6 0 C-16 -20 -34 -24 -46 -17 C-39 -15 -37 -12 -38 -8 C-33 -9 -30 -6 -30 -2 C-24 -4 -20 0 -19 4 C-13 1 -9 4 -5 8 Z" fill="#6b3f1d" stroke="#3f220c" stroke-width="1.2"/><path d="M6 0 C16 -20 34 -24 46 -17 C39 -15 37 -12 38 -8 C33 -9 30 -6 30 -2 C24 -4 20 0 19 4 C13 1 9 4 5 8 Z" fill="#6b3f1d" stroke="#3f220c" stroke-width="1.2"/><path d="M-5 14 L-10 28 L-3 25 L0 30 L3 25 L10 28 L5 14 Z" fill="#8a5a2b" stroke="#3f220c" stroke-width="1.2"/><ellipse cx="0" cy="6" rx="7.5" ry="13" fill="#8a5a2b" stroke="#3f220c" stroke-width="1.2"/><path d="M-4 4 h8 M-4 8 h8 M-3 12 h6" stroke="#f3e3c3" stroke-width="1.5"/><circle cx="0" cy="-10" r="6.5" fill="#f8fafc" stroke="#3f220c" stroke-width="1.2"/><circle cx="-2.6" cy="-11" r="1.4" fill="#111"/><circle cx="2.6" cy="-11" r="1.4" fill="#111"/><path d="M-2.4 -8.5 h4.8 l-2.4 5 Z" fill="#facc15" stroke="#a16207" stroke-width=".7"/>',
+    nasu: ['translate(-13 2) rotate(24)', 'translate(12 3) rotate(-20)'].map(function (t) { return '<g transform="' + t + '"><path d="M0 -12 C9 -12 8 -2 11 6 C14 17 7 23 0 23 C-7 23 -14 17 -11 6 C-8 -2 -9 -12 0 -12 Z" fill="#4c1d95" stroke="#2e1065" stroke-width="1.4"/><path d="M-5 0 C-8 7 -8 12 -6 16" fill="none" stroke="#c4b5fd" stroke-width="2.4" stroke-linecap="round"/><path d="M-9 -9 Q0 -19 9 -9 L6 -2 L2.5 -7 L0 0 L-2.5 -7 L-6 -2 Z" fill="#3f6212" stroke="#1a2e05" stroke-width="1"/><path d="M0 -14 q1 -6 5 -8" stroke="#3f6212" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>'; }).join('')
+  };
+  var NY_SVG = {
+    kado:  '<g><path d="M243 11 l-6 -7 M259 11 l6 -7" stroke="#166534" stroke-width="2.4"/><rect x="244" y="4" width="4.6" height="12" fill="#4d9a3f"/><rect x="253.6" y="4" width="4.6" height="12" fill="#4d9a3f"/><rect x="248.7" y="-1" width="4.8" height="17" fill="#5fb04e"/><path d="M244 4 l4.6 -4 v4 Z M253.6 4 l4.6 -4 v4 Z M248.7 -1 l4.8 -4 v4 Z" fill="#e4edaa"/><path d="M242 13 h18 l-2 9 h-14 Z" fill="#d9a955"/><path d="M242.6 17 h16.8" stroke="#8a5a1c" stroke-width="1.6"/><circle cx="246" cy="13" r="2.3" fill="#ef476f"/><circle cx="256" cy="13" r="2.3" fill="#fff"/></g>',
+    mochi: '<g><path d="M280 16 h20 l-2 6 h-16 Z" fill="#e8c792" stroke="#8a5a1c" stroke-width=".7"/><ellipse cx="290" cy="12.5" rx="9" ry="4.3" fill="#fffdf6" stroke="#c9b99a" stroke-width=".7"/><ellipse cx="290" cy="6.6" rx="6.4" ry="3.6" fill="#fffdf6" stroke="#c9b99a" stroke-width=".7"/><circle cx="290" cy="1" r="3.2" fill="#fb923c"/><path d="M290 -2 q4 -4 6 0 q-3 2 -6 0" fill="#16a34a"/></g>',
+    daruma:'<g><path d="M329 -1 C338 -1 341 7 340 13 C339 20 334 22 329 22 C324 22 319 20 318 13 C317 7 320 -1 329 -1 Z" fill="#d62828" stroke="#7f1515" stroke-width=".8"/><ellipse cx="329" cy="8" rx="7.4" ry="5.6" fill="#fdf0d5"/><circle cx="326" cy="7.4" r="2.1" fill="#fff" stroke="#111" stroke-width=".7"/><circle cx="332" cy="7.4" r="2.1" fill="#fff" stroke="#111" stroke-width=".7"/><circle cx="326" cy="7.4" r="1" fill="#111"/><path d="M322.6 4 q3 -2 5 0 M330.6 4 q3 -2 5 0" fill="none" stroke="#111" stroke-width="1.2"/><path d="M322 16 h14" stroke="#fbbf24" stroke-width="1.6"/></g>',
+    shime: '<g><circle cx="289" cy="35" r="9" fill="none" stroke="#d9a955" stroke-width="5"/><circle cx="289" cy="35" r="9" fill="none" stroke="#f1d690" stroke-width="4" stroke-dasharray="1.6 2"/><path d="M283 44 l-3 12 M295 44 l3 12" stroke="#d9a955" stroke-width="2.6"/><path d="M286 45 l3 0 l-3 5 l4 0 l-3 7 M293 45 l-2 0 l3 5 l-3 0 l2 6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="289" cy="43" r="3.8" fill="#fb923c"/><path d="M289 26 l-6 -4 v7 Z M289 26 l6 -4 v7 Z" fill="#dc2626"/></g>',
+    fuji:  '<g><rect x="26" y="28" width="158" height="96" rx="3" fill="#ea7c3f"/><rect x="26" y="84" width="158" height="40" fill="#fcd9a0"/><circle cx="134" cy="52" r="11" fill="#ef233c"/>' + NY_ART.fuji + '<g transform="translate(88 46) scale(.55)">' + NY_ART.taka + '</g><g transform="translate(48 101) scale(.52)">' + NY_ART.nasu + '</g></g>',
+    omi:   '<g><rect x="166" y="66" width="14" height="14" rx="3" fill="#9f1239"/><text x="173" y="76.5" text-anchor="middle" font-size="9">🎋</text></g>',
+    nenga: '<g><rect x="166" y="83" width="14" height="14" rx="3" fill="#fff7ed"/><text x="173" y="93.5" text-anchor="middle" font-size="9">🐏</text></g>',
+    shishi:'<g><rect x="149" y="32" width="14" height="14" rx="3" fill="#fff7ed"/><image x="150" y="33.08" width="12" height="11.84" href="' + NY_ART.shishi + '"/></g>',
+    karuta:'<g><rect x="149" y="32" width="14" height="14" rx="3" fill="#4338ca"/><text x="156" y="42.5" text-anchor="middle" font-size="9">🎴</text></g>'
+  };
+  function nyRange() { var x = (window.HUB_CONFIG || {}).ny || {}; return { from: x.from || '12-26', to: x.to || '01-15' }; }
+  function nyOn(d) {
+    if (sampleOn()) return true;
+    try { if (/[?&]ny=on\b/.test(location.search)) return true; } catch (e) { /* なし */ }
+    d = d || new Date();
+    var R = nyRange(), md = ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    return R.from <= R.to ? md >= R.from && md <= R.to : md >= R.from || md <= R.to;   // 年をまたぐ期間
+  }
+  function nyRec(r) { if (!r.ny || typeof r.ny !== 'object') r.ny = {}; if (!Array.isArray(r.ny.got)) r.ny.got = []; if (!r.ny.box || typeof r.ny.box !== 'object') r.ny.box = {};
+    // 出るぶひんの一覧が変わったら、開けた福袋の中身を、いまの順で配りなおす
+    var x = r.ny, vals = Object.keys(x.box).map(function (k) { return x.box[k]; }).filter(Boolean);
+    if (vals.concat(x.got).some(function (k) { return NY_ORDER.indexOf(k) < 0; })) {
+      x.got = [];
+      Object.keys(x.box).forEach(function (k) {
+        var rest = NY_ORDER.filter(function (g) { return x.got.indexOf(g) < 0; }), ok = rest.filter(function (g) { return !nyLack(g).length; });
+        if (ok.length) { x.box[k] = ok[0]; x.got.push(ok[0]); } else if (rest.length) delete x.box[k]; else x.box[k] = '';
+      });
+      try { var w = read(KEY) || {}; w.ny = x; localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) { /* なし */ }
+    }
+    return x; }
+  function nyGot() { return nyRec(rec()).got.filter(function (k) { return NY_GEAR[k] && NY_ORDER.indexOf(k) >= 0; }); }
+  function nyBox(key) { return nyRec(rec()).box[key]; }
+  function nyLack(k) { var own = owned(); return NY_GEAR[k].need.filter(function (n) { return !own[n]; }); }
+  function nyCan(k) {
+    if (k === 'nenga') return pcState().print ? '年賀状を作って、プリンタで ほんとうの紙に 印刷できるようになった' : '年賀状を作れるようになった（プリンタ・USBケーブル・プリンタドライバがそろうと、ほんとうの紙に印刷もできる）';
+    return NY_GEAR[k] ? NY_GEAR[k].can : '';
+  }
+  // 福袋を開ける。出せるぶひんがまだないとき（つける機器がない）は、開けずに null
+  function nyOpen(key) {
+    var r = rec(), x = nyRec(r);
+    if (x.box[key] !== undefined) return x.box[key];
+    var rest = NY_ORDER.filter(function (k) { return x.got.indexOf(k) < 0; }), ok = rest.filter(function (k) { return !nyLack(k).length; });
+    if (rest.length && !ok.length) return null;
+    var k = ok.length ? ok[0] : '';
+    x.box[key] = k; if (k) x.got.push(k);
+    save(r);
+    return k;
+  }
+  // そのステージ（'array' など）の福袋から出たぶひん
+  function nyFrom(unit) { var b = nyRec(rec()).box; return Object.keys(b).filter(function (k) { return k.indexOf(unit + '|') === 0; }).map(function (k) { return b[k]; }).filter(function (k) { return NY_GEAR[k]; }); }
+  // クリスマスの置物は、お正月の置物と1つずつ入れかえる（門松↔サンタ帽、鏡もち↔ミニツリー、だるま↔サンタのくつ。しめ飾りが来たら、残りもしまう）
+  function xmasAway(k) {
+    var g = nyGot(), has = function (n) { return g.indexOf(n) >= 0; };
+    return k === 'hat' ? has('kado') || has('shime') : k === 'tree' ? has('mochi') || has('shime') : k === 'boots' ? has('daruma') || has('shime') : k === 'snow' ? has('fuji') : false;
+  }
+  function nySvg(hi, back) {   // back：壁紙だけ（クリスマスのアプリの絵より、うしろにかく）
+    return nyGot().filter(function (k) { return (k === 'fuji') === !!back; }).map(function (k) { return '<g class="pcNy' + (k === hi ? ' pcHi' : '') + '"><title>' + NY_GEAR[k].name + '</title>' + NY_SVG[k] + '</g>'; }).join('');
+  }
+  function nyList(hi) {
+    var got = nyGot();
+    return '<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px">' + NY_ORDER.map(function (k) {
+      var has = got.indexOf(k) >= 0, now = k === hi, l = nyLack(k);
+      return '<span style="display:inline-block;white-space:nowrap;border-radius:999px;padding:2px 9px;font:800 12px/1.6 system-ui,sans-serif;' +
+        (now ? 'background:#facc15;color:#7f1d1d' : has ? 'background:#9f1239;color:#fff7ed;border:1px solid #fda4af' : 'background:transparent;color:#94a3b8;border:1px dashed #64748b') + '">' +
+        (has ? '✓ ' : '') + NY_GEAR[k].name + (!has && l.length ? '（' + l.map(function (n) { return GEAR[n].name.replace(/（.*）/, ''); }).join('・') + 'がいる）' : '') + '</span>';
+    }).join('') + '</div>';
+  }
+  // クリスマスの置物と入れかえたことを知らせる
+  function nySwap(k) { var o = { kado: 'hat', mochi: 'tree', daruma: 'boots', fuji: 'snow' }[k]; return o && xmasGot().indexOf(o) >= 0 ? '（' + XMAS_GEAR[o].name + 'と入れかえた）' : ''; }
+  function nyCard(k) {
+    var g = NY_GEAR[k]; if (!g) return '';
+    return '<div style="margin:14px auto;max-width:560px;background:#7f1d1d;border:3px solid #facc15;border-radius:14px;padding:14px 18px;color:#fff7ed;font:700 15px/1.7 system-ui,sans-serif;text-align:center;word-break:keep-all;overflow-wrap:anywhere">' +
+      '<div style="color:#fde68a;font-size:17px;font-weight:900">🎍 福袋の中身は…</div>' +
+      '<div style="font-size:24px;font-weight:900;color:#fef3c7;margin:4px 0 2px">' + g.name + '</div>' +
+      '<div style="font-size:14px;color:#ffe4e6">' + nyCan(k) + nySwap(k) + '</div>' +
+      '<div style="max-width:300px;margin:6px auto">' + pcSvg(k, 'pcSvgCard').replace('<svg ', '<svg style="width:100%;height:auto;display:block" ') + '</div>' +
+      '<div style="font-size:12px;color:#fecdd3">班PCの絵の、光っている所に つけた</div>' +
+      '<div style="margin-top:6px;font-size:13px;color:#e2e8f0">いまの班PC：' + pcState().msg + '</div>' +
+      '<div style="margin-top:8px;font-size:13px;color:#fecdd3">お正月の ぶひん：' + nyGot().length + ' / ' + NY_ORDER.length + '</div>' + nyList(k) +
+      '<a href="index.html" style="display:inline-block;margin-top:10px;background:#0ea5e9;color:#fff;border-radius:10px;padding:6px 16px;text-decoration:none">📱 Tの端末で班PCを見る</a></div>';
+  }
+
+  // ---- サンプル（0組だけ）：入力欄の外で s・a・m・p・l・e と続けて打つと、どのステージでもプレイできる。もう一度打つと、もとにもどる ----
+  function sampleOn() { try { return localStorage.getItem('droneSample') === '1' && team().cls === '0'; } catch (e) { return false; } }
+  // 0組の選択肢：sample と打ってあるとき（または、もう0組のとき）だけ出す
+  function sync0() {
+    var on = false; try { on = localStorage.getItem('droneSample') === '1' || team().cls === '0'; } catch (e) { /* なし */ }
+    ['gpC', 'inClass'].forEach(function (id) {
+      var s = document.getElementById(id); if (!s || s.tagName !== 'SELECT') return;
+      var o = Array.prototype.filter.call(s.options, function (x) { return x.value === '0'; })[0];
+      if (on && !o) { o = document.createElement('option'); o.value = '0'; o.textContent = '0'; s.appendChild(o); }
+      else if (!on && o) { var was = s.value === '0'; s.removeChild(o); if (was) { s.value = ''; s.dispatchEvent(new Event('change')); } }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync0); else setTimeout(sync0, 0);
+  // 0組で、まだ sample と打っていないとき：どこにも行けない（生徒がまちがえて0組を選んだときのために、打つ言葉は画面に出さない）
+  function sampleWait() { try { var c = team().cls; return (c === '0' || (!c && sessionStorage.getItem('dronePick0') === '1')) && !sampleOn(); } catch (e) { return false; } }
+  (function () {
+    function guard() {
+      if (!document.body || document.getElementById('gpGo') || document.getElementById('sampleLock') || !sampleWait()) return;
+      var d = document.createElement('div'); d.id = 'sampleLock';
+      d.setAttribute('style', 'position:fixed;inset:0;z-index:100001;background:rgba(2,6,23,.97);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;word-break:keep-all');
+      d.innerHTML = '<div style="max-width:520px;background:#0f172a;border:2px solid #f87171;border-radius:16px;padding:22px 26px;color:#e2e8f0;text-align:center;line-height:1.8"><div style="font-size:44px">🔒</div><div style="font-size:22px;font-weight:900;color:#fecaca">まだ 入れません</div>' +
+        '<p style="font-weight:700">まちがえて選んだときは、<wbr>先生に知らせよう。</p><a href="index.html" style="display:inline-block;background:#334155;color:#fff;border-radius:10px;padding:8px 18px;text-decoration:none;font-weight:800">📱 Tの端末へ</a></div>';
+      document.body.appendChild(d);
+      try { if (document.activeElement) document.activeElement.blur(); } catch (e) { /* なし */ }
+    }
+    guard(); setInterval(guard, 500);   // ステージの表紙で0組を選んで「はじめる」を押したときも
+  })();
+  (function () {
+    var keys = '', tm = null;
+    function say(t) {
+      var d = document.createElement('div'); d.setAttribute('role', 'status');
+      d.setAttribute('style', 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100002;background:#166534;color:#fff;border:2px solid #86efac;border-radius:12px;padding:8px 18px;font:800 16px/1.6 system-ui,sans-serif;text-align:center;word-break:keep-all;max-width:92vw');
+      d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 4000);
+    }
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (e.ctrlKey || e.altKey || e.metaKey || (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable))) return;
+      if (!/^[a-zA-Z]$/.test(e.key)) return;
+      keys = (keys + e.key.toLowerCase()).slice(-6);
+      clearTimeout(tm); tm = setTimeout(function () { keys = ''; }, 3000);
+      if (keys !== 'sample') return;
+      keys = '';
+      if (team().cls !== '0') {   // 0組でないとき：0組を選べるようにする（もう一度打つと、かくす）
+        var gp = document.getElementById('gpC'), ic = document.getElementById('inClass');
+        if (!gp && !(ic && !ic.disabled && ic.offsetParent)) return;   // ステージの中では、何も起きない
+        var had = false;
+        try { had = localStorage.getItem('droneSample') === '1'; if (had) localStorage.removeItem('droneSample'); else localStorage.setItem('droneSample', '1'); } catch (x) { return; }
+        sync0();
+        say(had ? '🔒 0組を かくしました' : gp && !gp.offsetParent ? '🔓 「班だけ入力し直す」を押すと、0組が選べます' : '🔓 0組が 選べるようになりました');
+        return;
+      }
+      try {
+        var on = localStorage.getItem('droneSample') === '1';
+        if (on) localStorage.removeItem('droneSample'); else localStorage.setItem('droneSample', '1');
+        sessionStorage.setItem('droneSampleMsg', on ? '🔒 もとにもどしました' : '🔓 どのステージでも プレイできます');
+      } catch (x) { return; }
+      setTimeout(function () { location.reload(); }, 450);   // 組みかけのブロックの保存（0.4秒後）を待つ
+    }, true);
+    var show = function () { try { var m = sessionStorage.getItem('droneSampleMsg'); if (m) { sessionStorage.removeItem('droneSampleMsg'); say(m); } } catch (e) { /* なし */ } };
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  })();
+
   // ---- 超難問の班（hub_config.js の hard: ['1組3班', '2組'] のように書く。'2組' はそのクラスの全部の班） ----
   //   開いている画面も 30 秒ごとに hub_config.js を読み直す。変わったら、次の部屋（またはリセット）から反映
   // この端末だけの超難問（先生用の teacher_hard.html で設定する）
@@ -1595,13 +1763,13 @@ show((location.hash||'').slice(1));
     return hardList().some(function (x) { return x === g || (c && (x === c + '組' || x === c + '組*')); });
   }
   (function pollConfig() {
-    var last = JSON.stringify(hardList()) + '|' + JSON.stringify((window.HUB_CONFIG || {}).xmas || {});
+    var last = JSON.stringify(hardList()) + '|' + JSON.stringify([(window.HUB_CONFIG || {}).xmas, (window.HUB_CONFIG || {}).ny]);
     function check() {
       var s = document.createElement('script');
       s.src = 'hub_config.js?v=' + Date.now();
       s.onload = s.onerror = function () {
         s.remove();
-        var now = JSON.stringify(hardList()) + '|' + JSON.stringify((window.HUB_CONFIG || {}).xmas || {});
+        var now = JSON.stringify(hardList()) + '|' + JSON.stringify([(window.HUB_CONFIG || {}).xmas, (window.HUB_CONFIG || {}).ny]);
         if (now !== last) { last = now; try { window.dispatchEvent(new Event('hubconfig')); } catch (e) { /* なし */ } }
       };
       (document.head || document.documentElement).appendChild(s);
@@ -1612,6 +1780,7 @@ show((location.hash||'').slice(1));
     ITEMS: ITEMS, GEAR: GEAR, TYPE_ICON: TYPE_ICON, kindOf: kindOf, item: item, isCleared: isCleared, clear: clear, isOpen: isOpen,
     part: part, parts: parts, nextPart: nextPart, ORDER: ORDER, pcSvg: pcSvg, pcState: pcState, partCard: partCard, pieceCard: partCard,
     autoQuiz: autoQuiz, team: team, visible: visible, lockedGroup: lockedGroup, setGroup: setGroup,
+    NY_GEAR: NY_GEAR, NY_ORDER: NY_ORDER, NY_SVG: NY_SVG, NY_ART: NY_ART, nyOn: nyOn, sampleOn: sampleOn, sampleWait: sampleWait, sync0: sync0, nyRange: nyRange, nyGot: nyGot, nyBox: nyBox, nyOpen: nyOpen, nyCard: nyCard, nyList: nyList, nyCan: nyCan, nyFrom: nyFrom, xmasAway: xmasAway,
     XMAS_GEAR: XMAS_GEAR, XMAS_ORDER: XMAS_ORDER, xmasOn: xmasOn, xmasGot: xmasGot, xmasBox: xmasBox, xmasOpen: xmasOpen, xmasCard: xmasCard, xmasList: xmasList, xmasCan: xmasCan, xmasFrom: xmasFrom, xmasCanGet: xmasCanGet, isHard: isHard, hardList: hardList,
     reset: function () { try { localStorage.removeItem(KEY); } catch (e) { /* なし */ } }
   };
